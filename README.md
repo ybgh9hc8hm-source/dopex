@@ -1,6 +1,20 @@
 <p align="center"><img src="assets/dopex-wordmark.svg" alt="DOPEX" height="90"></p>
 
+<h1 align="center"><a href="https://github.com/ybgh9hc8hm-source/dopex/releases/latest/download/dopex.exe">⬇ Download Dopex for Windows</a></h1>
 
+<p align="center">Free. Windows 10/11. One file, nothing else to install.</p>
+
+**Install in 3 steps**
+
+1. Tap the big **Download Dopex for Windows** link above. You get `dopex.exe`.
+2. Open `dopex.exe`.
+3. If Windows says **"Windows protected your PC"**, click **More info**, then **Run anyway**. (The app is new and not yet widely known to Windows. You can check the file hash on the [Releases page](https://github.com/ybgh9hc8hm-source/dopex/releases/latest).)
+
+> The green **Code** button and **Download ZIP** are **not** the app. They only give you this page's docs. Use the download link above.
+
+بالعربي: اضغط "Download Dopex for Windows" فوق، شغّل الملف، ولو ظهرت رسالة ويندوز اضغط More info ثم Run anyway.
+
+---
 **Control your Windows PC through your own Instinct.** Pair the PC by QR and press **Allow** on it; after that your Instinct runs commands on the PC for you. (The controller is a plain Python script, so any agent that can run it can drive Dopex the same way.)
 
 ![Dopex](docs/4-main.png)
