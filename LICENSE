@@ -1,0 +1,8 @@
+Dopex (dopex.exe) Copyright (c) 2026 Hassan Mohamed. All rights reserved.
+
+You may download and run dopex.exe from the official Releases page of this repository on computers you own or are authorized to manage, for its intended purpose, free of charge. You may not redistribute it, modify it, reverse engineer it, or sell or offer it as a service, except where the law allows it regardless of this license.
+
+The software is provided as is, without warranty of any kind. Use is at your own risk.
+
+The controller script in controller/ is separate and is under the MIT License (controller/LICENSE).
+Earlier versions of the source were published under the MIT License. Copies made under that license remain under it. All later versions are proprietary.
