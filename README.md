@@ -1,6 +1,6 @@
 <p align="center"><img src="assets/dopex-wordmark.svg" alt="DOPEX" height="90"></p>
 
-<h1 align="center"><a href="https://github.com/ybgh9hc8hm-source/dopex/releases/latest/download/dopex.exe">⬇ Download Dopex for Windows</a></h1>
+<h1 align="center"><a href="https://ybgh9hc8hm-source.github.io/dopex/">⬇ Download Dopex for Windows</a></h1>
 
 <p align="center">Free. Windows 10/11. One file, nothing else to install.</p>
 
