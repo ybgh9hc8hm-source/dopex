@@ -12,8 +12,6 @@
 
 > The green **Code** button and **Download ZIP** are **not** the app. They only give you this page's docs. Use the download link above.
 
-بالعربي: اضغط "Download Dopex for Windows" فوق، شغّل الملف، ولو ظهرت رسالة ويندوز اضغط More info ثم Run anyway.
-
 ---
 **Control your Windows PC through your own Instinct.** Pair the PC by QR and press **Allow** on it; after that your Instinct runs commands on the PC for you. (The controller is a plain Python script, so any agent that can run it can drive Dopex the same way.)
 
