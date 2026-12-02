@@ -1,36 +1,1568 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dopex for Windows</title>
-<meta name="description" content="Download Dopex for Windows. Free 10-minute trial on every PC, then a lifetime activation code for 200 EGP.">
+<meta name="description" content="Dopex pairs your Windows PC with your own Instinct. Free 10-minute trial on every PC, then a lifetime activation code for 200 EGP.">
+<meta name="theme-color" content="#0b0f0e">
+<link rel="icon" href="wordmark.svg" type="image/svg+xml">
 <style>
-:root{--mint:#6ee7b7;--bg:#0b0d0c;--fg:#eef2f1;--mut:#9aa8a1}
+:root{
+  --bg:#0b0f0e; --panel:#111816; --panel2:#0d1412; --line:#1f2b27;
+  --fg:#d7efe6; --mut:#7d978d; --acc:#3ef0b4; --warn:#ffd166; --bad:#ff6b6b;
+  --mono:ui-monospace,Consolas,"Cascadia Mono","SF Mono",Menlo,monospace;
+  --r:14px;
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:18px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-align:center;padding:28px 18px 48px}
-main{max-width:520px;margin:0 auto}
-img.logo{height:56px;max-width:80%}
-h1{font-size:28px;margin:22px 0 6px}
-p.sub{color:var(--mut);margin:0 0 24px}
-p.price{color:var(--mut);margin:22px auto 0;max-width:460px}
-a.btn{display:block;background:var(--mint);color:#04130c;font-weight:800;font-size:22px;text-decoration:none;padding:20px 16px;border-radius:14px;margin:0 auto 10px}
-small{color:var(--mut)}
-ol{text-align:left;max-width:420px;margin:30px auto 18px;padding-left:26px}
-li{margin:12px 0}
-.note{background:#131815;border:1px solid #243029;border-radius:12px;padding:14px 16px;text-align:left;font-size:16px;color:var(--mut);margin:20px 0}
-a{color:var(--mint)}
-</style></head><body><main>
-<img class="logo" src="dopex-wordmark.svg" alt="DOPEX">
-<h1>Dopex for Windows</h1>
-<p class="sub">Free 10-minute trial on every PC. Windows 10 and 11. One file.</p>
-<a class="btn" href="https://github.com/ybgh9hc8hm-source/dopex/releases/latest/download/dopex.exe">⬇ Download for Windows</a>
-<small>dopex.exe, about 8 MB</small>
-<p class="sub price">After the trial, a lifetime activation code is 200 EGP, one code per PC. To get a code, message <a href="https://wa.me/201021714351">+201021714351</a> on WhatsApp.</p>
-<p class="sub price" dir="rtl" lang="ar">بعد التجربة، كود التفعيل مدى الحياة بـ 200 جنيه، والكود لجهاز واحد. لشراء الكود كلم <a href="https://wa.me/201021714351" dir="ltr">+201021714351</a> على واتساب.</p>
-<ol>
-<li>Tap <b>Download for Windows</b>. On a phone, open this page on your PC.</li>
-<li>Open <b>dopex.exe</b>.</li>
-<li>If Windows says <b>"Windows protected your PC"</b>, click <b>More info</b>, then <b>Run anyway</b>.</li>
-</ol>
-<div class="note">Already have Dopex? Open it and press <b>Update now</b> when the green bar appears. Your pairing is kept.<br><br>Windows shows that warning because the app is new and not yet widely downloaded. To check the file, compare its SHA-256 with the one on the <a href="https://github.com/ybgh9hc8hm-source/dopex/releases/latest">release page</a>.</div>
-<p><small><a href="https://github.com/ybgh9hc8hm-source/dopex#readme">How it works</a> · <a href="https://github.com/ybgh9hc8hm-source/dopex/releases">All versions</a></small></p>
-</main></body></html>
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+section[id]{scroll-margin-top:84px}
+body{
+  margin:0;background:var(--bg);color:var(--fg);
+  font:16px/1.7 var(--mono);
+  -webkit-font-smoothing:antialiased;
+  background-image:
+    radial-gradient(900px 420px at 78% -8%, rgba(62,240,180,.10), transparent 70%),
+    radial-gradient(700px 380px at 8% 4%, rgba(62,240,180,.05), transparent 70%);
+  background-repeat:no-repeat;
+}
+img{max-width:100%;height:auto;display:block}
+a{color:var(--acc);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{width:min(1120px,100% - 40px);margin-inline:auto}
+.acc{color:var(--acc)}
+.dim{color:var(--mut)}
+
+/* header */
+.hdr{position:sticky;top:0;z-index:20;background:rgba(11,15,14,.82);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.hdr-in{display:flex;align-items:center;gap:22px;height:64px}
+.brand{display:flex;align-items:center;gap:10px}
+.mark{height:26px;width:auto}
+.nav{display:none;gap:22px;margin-inline-start:auto;font-size:14px}
+.nav a{color:var(--mut)}
+.nav a:hover{color:var(--fg);text-decoration:none}
+.hdr .btn{margin-inline-start:auto}
+@media(min-width:860px){
+  .nav{display:flex}
+  .hdr .btn{margin-inline-start:0}
+}
+
+/* buttons */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  background:var(--acc);color:#04120d;border:1px solid var(--acc);
+  font:700 16px/1 var(--mono);padding:16px 26px;border-radius:10px;
+  cursor:pointer;transition:transform .12s ease, box-shadow .12s ease, background .12s ease;
+  box-shadow:0 10px 30px -12px rgba(62,240,180,.55);
+}
+.btn:hover{transform:translateY(-1px);text-decoration:none;background:#57f7c3}
+.btn:active{transform:translateY(0)}
+.btn.ghost{background:transparent;color:var(--fg);border-color:var(--line);box-shadow:none;font-weight:600}
+.btn.ghost:hover{border-color:var(--acc);background:rgba(62,240,180,.06)}
+.btn.sm{padding:11px 16px;font-size:14px;border-radius:9px;box-shadow:none}
+
+/* hero */
+.hero{padding:44px 0 20px}
+.hero-grid{display:grid;gap:34px;align-items:center}
+@media(min-width:900px){
+  .hero{padding:76px 0 40px}
+  .hero-grid{grid-template-columns:1.06fr .94fr;gap:54px}
+}
+.eyebrow{
+  margin:0 0 18px;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);
+}
+h1{
+  margin:0 0 20px;font-size:clamp(30px,4.2vw,46px);line-height:1.12;letter-spacing:-.02em;font-weight:700;
+}
+.lead{margin:0 0 28px;font-size:clamp(16px,2.1vw,18px);color:#b9cfc6;max-width:36ch}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:14px}
+.meta{margin:0 0 22px;font-size:13.5px;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.chips li{
+  font-size:12.5px;color:#a9c4b9;border:1px solid var(--line);background:var(--panel2);
+  border-radius:999px;padding:6px 12px;
+}
+.chips li::before{content:"▸ ";color:var(--acc)}
+
+/* mascot card */
+.mascot-card{
+  position:relative;border:1px solid var(--line);border-radius:20px;background:linear-gradient(180deg,#0f1614,#0b100e);
+  padding:26px 24px 20px;overflow:hidden;text-align:center;
+  box-shadow:0 40px 90px -60px rgba(62,240,180,.5), inset 0 0 0 1px rgba(62,240,180,.03);
+}
+.mascot-card::after{
+  content:"";position:absolute;left:50%;top:46%;width:300px;height:300px;translate:-50% -50%;
+  background:radial-gradient(circle,rgba(62,240,180,.16),transparent 62%);pointer-events:none;
+}
+.mascot-card::before{
+  content:"";position:absolute;inset:0;
+  background-image:linear-gradient(rgba(62,240,180,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(62,240,180,.07) 1px,transparent 1px);
+  background-size:28px 28px;mask-image:radial-gradient(70% 70% at 50% 45%,#000 30%,transparent 78%);
+}
+.mascot-card canvas{
+  position:relative;display:block;margin:2px auto 0;width:252px;height:252px;
+  image-rendering:pixelated;filter:drop-shadow(0 10px 24px rgba(62,240,180,.18));
+}
+.mascot-cap{position:relative;margin:14px 0 0;font-size:12.5px;color:var(--mut);letter-spacing:.08em}
+
+/* sections */
+.sec{padding:56px 0}
+@media(min-width:900px){.sec{padding:78px 0}}
+.label{margin:0 0 14px;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}
+h2{margin:0 0 14px;font-size:clamp(24px,3.4vw,34px);line-height:1.2;letter-spacing:-.01em}
+.sub{margin:0 0 30px;color:#b0c7bd;max-width:62ch}
+
+/* capability cards */
+.cards{display:grid;gap:14px}
+@media(min-width:760px){.cards{grid-template-columns:repeat(3,1fr)}}
+.card{
+  border:1px solid var(--line);border-radius:var(--r);background:var(--panel);padding:22px;
+  transition:border-color .15s ease, transform .15s ease;
+}
+.card:hover{border-color:#2c4a40;transform:translateY(-2px)}
+.card h3{margin:0 0 8px;font-size:16px;letter-spacing:.02em}
+.card h3::before{content:"# ";color:var(--acc)}
+.card p{margin:0;font-size:14.5px;color:#a9c1b7}
+.note-line{
+  margin:22px 0 0;padding:16px 18px;border:1px dashed #274038;border-radius:12px;
+  font-size:14px;color:#a9c1b7;background:rgba(62,240,180,.03);
+}
+
+/* steps */
+.steps{display:grid;gap:20px}
+.step{
+  display:grid;gap:20px;border:1px solid var(--line);border-radius:var(--r);
+  background:linear-gradient(180deg,#101715,#0d1211);padding:22px;
+}
+@media(min-width:820px){
+  .step{grid-template-columns:1fr 1.05fr;align-items:center;padding:26px}
+  .step:nth-child(even) .step-txt{order:2}
+  .step:nth-child(even) .shot{order:1}
+}
+.num{display:inline-block;font-size:12.5px;color:var(--acc);letter-spacing:.16em;margin-bottom:8px}
+.step h3{margin:0 0 8px;font-size:20px}
+.step p{margin:0;font-size:14.5px;color:#a9c1b7}
+.shot{margin:0 auto;max-width:520px;width:100%;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#080c0b;box-shadow:0 24px 60px -30px rgba(0,0,0,.9)}
+.shot .bar{display:flex;gap:6px;padding:9px 12px;border-bottom:1px solid var(--line);background:#0a0f0d}
+.shot .bar i{width:9px;height:9px;border-radius:50%;background:#22322c;display:block}
+.shot img{width:100%;height:auto}
+
+/* security */
+.sec-list{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+@media(min-width:820px){.sec-list{grid-template-columns:1fr 1fr}}
+.sec-list li{
+  border:1px solid var(--line);border-radius:12px;background:var(--panel);
+  padding:18px 20px;font-size:14.5px;color:#a9c1b7;
+}
+.sec-list b{color:var(--fg);display:block;margin-bottom:4px}
+
+/* pricing */
+.price-card{
+  border:1px solid #2b4a3f;border-radius:18px;padding:26px;display:grid;gap:22px;
+  background:
+    radial-gradient(600px 200px at 20% 0%,rgba(62,240,180,.10),transparent 70%),
+    linear-gradient(180deg,#101917,#0c1210);
+}
+.price-line{margin:0 0 20px;font-size:clamp(17px,2.4vw,20px);line-height:1.6;color:#d9efe6;max-width:44ch}
+.price-line b{color:var(--acc);white-space:nowrap}
+.wa{margin:0}
+.ar{
+  margin:0;padding-top:20px;border-top:1px solid var(--line);
+  font-size:15px;line-height:2;color:#b9cfc6;direction:rtl;text-align:right;
+}
+@media(min-width:820px){
+  .price-card{grid-template-columns:1.05fr .95fr;align-items:center;gap:34px;padding:30px 32px}
+  .ar{padding-top:0;border-top:0;border-inline-start:1px solid var(--line);padding-inline-start:30px}
+  .price-line{font-size:19px;margin-bottom:22px}
+}
+.ar a{color:var(--acc)}
+.nw{white-space:nowrap}
+
+/* warning */
+.warn-card{border:1px solid #3a3520;border-radius:var(--r);background:#12140e;padding:24px}
+.warn-card h3{margin:0 0 10px;font-size:17px;color:var(--warn)}
+.warn-card p{margin:0 0 12px;font-size:14.5px;color:#b6bda9}
+.warn-card p:last-child{margin-bottom:0}
+
+/* footer */
+footer{border-top:1px solid var(--line);margin-top:40px;padding:34px 0 46px}
+.foot{display:flex;flex-wrap:wrap;gap:18px 26px;align-items:center}
+.foot .mark{height:22px}
+.foot nav{display:flex;flex-wrap:wrap;gap:16px;font-size:13.5px}
+.foot nav a{color:var(--mut)}
+.foot nav a:hover{color:var(--fg)}
+.foot .dim{margin:0;font-size:13px;margin-inline-start:auto}
+</style>
+</head>
+<body id="top">
+
+<header class="hdr">
+  <div class="wrap hdr-in">
+    <a class="brand" href="#top"><img class="mark" src="wordmark.svg" alt="DOPEX"></a>
+    <nav class="nav">
+      <a href="#what">What it is</a>
+      <a href="#how">How it works</a>
+      <a href="#security">Security</a>
+      <a href="#code">Get a code</a>
+    </nav>
+    <a class="btn sm" href="https://github.com/ybgh9hc8hm-source/dopex/releases/latest/download/dopex.exe">Download</a>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">Windows 10 &amp; 11 · one file · 8 MB</p>
+        <h1>Your PC, run by<br><span class="acc">your own Instinct.</span></h1>
+        <p class="lead">Dopex pairs this Windows PC with your Instinct. Pair once with a QR code, press <b>Allow</b> on the PC, then just ask in chat and the work happens on the machine.</p>
+        <div class="cta">
+          <a class="btn" href="https://github.com/ybgh9hc8hm-source/dopex/releases/latest/download/dopex.exe">Download for Windows</a>
+          <a class="btn ghost" href="#how">How it works</a>
+        </div>
+        <p class="meta">dopex.exe · about 8 MB · no sign-up</p>
+        <ul class="chips">
+          <li>Paired by QR</li>
+          <li>Approved on the PC</li>
+          <li>Signed commands</li>
+          <li>STOP on the PC</li>
+        </ul>
+      </div>
+      <div class="hero-art">
+        <div class="mascot-card">
+          <canvas id="mas" width="252" height="252" aria-label="The Dopex character"></canvas>
+          <p class="mascot-cap">the Dopex character · 28 × 28 pixels</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="what">
+    <div class="wrap">
+      <p class="label"># what it is</p>
+      <h2>One small program that lets your assistant use the PC.</h2>
+      <p class="sub">Dopex sits on the PC. Your Instinct sends it a command, Dopex runs it and sends the result back. Three stronger capabilities are built in, and every one of them stays off until someone at the PC turns it on.</p>
+      <div class="cards">
+        <article class="card">
+          <h3>Screen</h3>
+          <p>A screenshot of the desktop on request, from the chat or from the Screen tab.</p>
+        </article>
+        <article class="card">
+          <h3>Files</h3>
+          <p>Browse folders and preview files, from the chat or from the Files tab.</p>
+        </article>
+        <article class="card">
+          <h3>Tools</h3>
+          <p>Your own named commands, registered on the PC, run by name from the chat.</p>
+        </article>
+      </div>
+      <p class="note-line">Off by default, and the controller cannot switch them on remotely. Every use is written to the log on the PC, and one press of <b>STOP</b> kills running commands and unpairs.</p>
+    </div>
+  </section>
+
+  <section class="sec" id="how">
+    <div class="wrap">
+      <p class="label"># how it works</p>
+      <h2>Three steps, about a minute.</h2>
+      <div class="steps">
+        <article class="step">
+          <div class="step-txt">
+            <span class="num">01</span>
+            <h3>Install</h3>
+            <p>Download dopex.exe and open it. Pick <b>Standard</b> (no admin) or <b>Full control</b>. One file, nothing else to install: no Node, no Python, no runtime to set up.</p>
+          </div>
+          <figure class="shot">
+            <div class="bar"><i></i><i></i><i></i></div>
+            <img src="shots/install.png" alt="The Dopex installer with the Install button" width="900" height="760" loading="lazy">
+          </figure>
+        </article>
+        <article class="step">
+          <div class="step-txt">
+            <span class="num">02</span>
+            <h3>Pair</h3>
+            <p>A window opens with a QR code and a short code. Send it to your own Instinct and say “pair my Dopex”. The code expires after 15 minutes; press <b>New code</b> for another one.</p>
+          </div>
+          <figure class="shot">
+            <div class="bar"><i></i><i></i><i></i></div>
+            <img src="shots/pair.png" alt="The Dopex pairing window with a QR code and a pairing code" width="980" height="683" loading="lazy">
+          </figure>
+        </article>
+        <article class="step">
+          <div class="step-txt">
+            <span class="num">03</span>
+            <h3>Allow</h3>
+            <p>On the PC, check the fingerprint matches the one your Instinct told you, then press <b>Allow</b>. Nothing is shared before that, and you can unpair from the PC whenever you want.</p>
+          </div>
+          <figure class="shot">
+            <div class="bar"><i></i><i></i><i></i></div>
+            <img src="shots/allow.png" alt="The Allow screen showing a fingerprint to compare before approving" width="980" height="683" loading="lazy">
+          </figure>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="security">
+    <div class="wrap">
+      <p class="label"># security</p>
+      <h2>You approve it. You can stop it.</h2>
+      <ul class="sec-list">
+        <li><b>Approval happens on the PC</b>Nothing is shared until someone at the PC checks the fingerprint and presses Allow.</li>
+        <li><b>Signed and encrypted</b>Every command is Ed25519-signed with a one-time nonce and encrypted to the PC key; results come back encrypted. The relay only sees ciphertext.</li>
+        <li><b>Capabilities stay on the PC</b>Screen, Files and Tools are switched on at the machine, never remotely.</li>
+        <li><b>STOP and a full log</b>One press kills running commands, unpairs and pauses Dopex. Every command is written to the log on the PC.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sec" id="code">
+    <div class="wrap">
+      <p class="label"># get a code</p>
+      <h2>Try it free for 10 minutes.</h2>
+      <div class="price-card">
+        <div class="price-left">
+          <p class="price-line">Free 10-minute trial on every PC. After the trial, a lifetime activation code is <b>200 EGP</b>, one code per PC.</p>
+          <a class="btn wa" href="https://wa.me/201021714351">Message +201021714351 on WhatsApp</a>
+        </div>
+        <p class="ar" lang="ar">بعد التجربة، كود التفعيل مدى الحياة بـ 200 جنيه، والكود لجهاز واحد. <span class="nw">لشراء الكود كلم <a href="https://wa.me/201021714351" dir="ltr">+201021714351</a></span> على واتساب.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap">
+      <div class="warn-card">
+        <h3>Windows may warn you</h3>
+        <p>If Windows says <b>“Windows protected your PC”</b>, click <b>More info</b>, then <b>Run anyway</b>. The app is new and not yet widely downloaded. To check the file, compare its SHA-256 with the one on the <a href="https://github.com/ybgh9hc8hm-source/dopex/releases/latest">release page</a>.</p>
+        <p>Already have Dopex? Open it and press <b>Update now</b> when the green bar appears. Your pairing is kept.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <img class="mark" src="wordmark.svg" alt="DOPEX">
+    <nav>
+      <a href="https://github.com/ybgh9hc8hm-source/dopex#readme">How it works</a>
+      <a href="https://github.com/ybgh9hc8hm-source/dopex/releases">All versions</a>
+      <a href="https://github.com/ybgh9hc8hm-source/dopex/blob/main/ACCEPTABLE-USE.md">Acceptable use</a>
+      <a href="https://github.com/ybgh9hc8hm-source/dopex/blob/main/PAIRING.md">Pairing guide</a>
+      <a href="https://github.com/ybgh9hc8hm-source/dopex/blob/main/SECURITY-DESIGN.md">Security design</a>
+    </nav>
+    <p class="dim">Closed source. © 2026 Hassan Mohamed.</p>
+  </div>
+</footer>
+
+<script>
+/* ============================================================================
+   S7S Mascot — pixel sprite engine for the S7S Code desktop app
+   ----------------------------------------------------------------------------
+   Zero images. Zero libraries. Zero network. Flat colors only (no gradients,
+   no glow, no transforms beyond per-pixel fillRect). Negligible RAM: one
+   28x28 grid of palette keys per draw.
+   Base creature = the approved mint sample (ear nubs, square eyes, two feet,
+   teal/mint body). Do not change body() proportions.
+
+   Usage (browser):  const m = S7SMascot;
+   Usage (node):     const m = require('./s7s-mascot.js');
+
+   m.draw(canvas, poseKey, frame, scale)   -> draw one frame
+   m.mount(canvas, actionOrPose, opts)     -> self-animating controller
+   m.forAction('coding')                   -> ['coding', ...] fallback poses
+   m.POSES                                 -> every pose {ar, fr}
+   m.ACTION_MAP                            -> app action type -> [poseKeys]
+   ============================================================================ */
+(function (root, factory) {
+  if (typeof module !== 'undefined' && module.exports) module.exports = factory();
+  else root.S7SMascot = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+'use strict';
+
+var W = 28, H = 28;
+
+/* Flat palette. One accent family (mint/teal = the app accent), supports. */
+var PAL = {
+  X: '#3fbf9f', // body mint/teal
+  x: '#2f9c82', // body shade
+  E: '#17181d', // eye dark
+  W: '#f2efe6', // warm white/cream
+  g: '#8a8f98', // gray
+  G: '#5c6068', // dark gray
+  b: '#3a5bbf', // blue
+  B: '#27408f', // dark blue
+  y: '#f2c14e', // yellow
+  o: '#e8823c', // orange
+  k: '#23262e', // near-black (devices)
+  l: '#454a56', // device edge
+  c: '#c96f3f', // coffee brown
+  r: '#d9534f', // alert red
+  v: '#58c46b', // ok green (checks, success marks)
+  m: '#8a5a3b', // wood brown (handles)
+  i: '#7fd4e8'  // ice/screen light blue
+};
+
+function blank() {
+  var g = new Array(H);
+  for (var y = 0; y < H; y++) g[y] = new Array(W).fill(null);
+  return g;
+}
+function px(g, x, y, c) {
+  x += 6; y += 9;
+  if (x >= 0 && x < W && y >= 0 && y < H) g[y][x] = c;
+}
+function rect(g, x0, y0, x1, y1, c) {
+  for (var y = y0; y <= y1; y++) for (var x = x0; x <= x1; x++) px(g, x, y, c);
+}
+
+/* --------------------------------------------------------------------------
+   BASE BODY — identical to the approved sample. Do not edit proportions.
+   o.bob  : -1 lifts the whole body one pixel (breathing / hop)
+   o.eyes : open | blink | happy | dizzy | sleep | wink | lookL | lookR | up
+            | star | sad
+   -------------------------------------------------------------------------- */
+function body(g, o) {
+  o = o || {};
+  var bob = o.bob || 0;
+  var y0 = 1 + bob;
+  rect(g, 2, y0, 3, y0 + 1, 'X'); rect(g, 12, y0, 13, y0 + 1, 'X');
+  px(g, 2, y0, 'x'); px(g, 13, y0, 'x');
+  rect(g, 1, y0 + 2, 14, y0 + 9, 'X');
+  for (var y = y0 + 2; y <= y0 + 9; y++) { px(g, 1, y, 'x'); px(g, 14, y, 'x'); }
+  rect(g, 2, y0 + 9, 13, y0 + 9, 'x');
+  var em = o.eyes || 'open';
+  eye(g, 4, y0 + 4, em); eye(g, 10, y0 + 4, em);
+  if (em === 'dizzy') {
+    px(g, 5, y0 + 4, 'E'); px(g, 4, y0 + 5, 'E');
+    px(g, 11, y0 + 4, 'E'); px(g, 10, y0 + 5, 'E');
+  }
+  if (em === 'star') {
+    px(g, 4, y0 + 4, 'y'); px(g, 5, y0 + 5, 'y');
+    px(g, 10, y0 + 4, 'y'); px(g, 11, y0 + 5, 'y');
+  }
+  if (em === 'sad') { px(g, 3, y0 + 3, 'x'); px(g, 12, y0 + 3, 'x'); }
+  rect(g, 2, y0 + 10, 4, y0 + 11, 'X'); rect(g, 11, y0 + 10, 13, y0 + 11, 'X');
+  px(g, 2, y0 + 11, 'x'); px(g, 13, y0 + 11, 'x');
+}
+function eye(g, ex, ey, mode) {
+  if (mode === 'open' || mode === 'star') { rect(g, ex, ey, ex + 1, ey + 1, 'E'); }
+  else if (mode === 'blink' || mode === 'sleep') { px(g, ex, ey + 1, 'E'); px(g, ex + 1, ey + 1, 'E'); }
+  else if (mode === 'happy') { px(g, ex, ey + 1, 'E'); px(g, ex + 1, ey, 'E'); }
+  else if (mode === 'dizzy') { px(g, ex, ey, 'E'); px(g, ex + 1, ey + 1, 'E'); }
+  else if (mode === 'wink') {} // handled per-side by poses (left open, right blink)
+  else if (mode === 'lookL') { rect(g, ex - 1, ey, ex, ey + 1, 'E'); }
+  else if (mode === 'lookR') { rect(g, ex + 1, ey, ex + 2, ey + 1, 'E'); }
+  else if (mode === 'up') { rect(g, ex, ey - 1, ex + 1, ey, 'E'); }
+  else if (mode === 'sad') { rect(g, ex, ey + 1, ex + 1, ey + 2, 'E'); }
+}
+
+/* ==========================================================================
+   PROP PAINTERS — each draws in body space (x 0..15, y -6..15).
+   Keep every prop readable at 28px: 2-8 chunky pixels, one clear silhouette.
+   f = animation frame (0/1, sometimes 0..3).
+   ========================================================================== */
+
+/* ---- headwear & wearables ---- */
+function hatSherlock(g) {
+  rect(g, 2, 0, 13, 1, 'G'); rect(g, 3, -1, 12, 0, 'g');
+  rect(g, 4, -3, 11, -2, 'G'); rect(g, 6, -4, 9, -3, 'g');
+  rect(g, 1, 1, 14, 2, 'G'); px(g, 7, 0, 'W'); px(g, 8, 0, 'W');
+}
+function hatWizard(g) {
+  rect(g, 2, 1, 13, 2, 'b'); px(g, 2, 2, 'B'); px(g, 13, 2, 'B');
+  rect(g, 4, -1, 11, 0, 'b'); rect(g, 5, -3, 10, -2, 'b');
+  rect(g, 6, -5, 8, -4, 'b'); px(g, 5, -5, 'b'); px(g, 7, -2, 'y');
+}
+function hatChef(g) {
+  rect(g, 3, -2, 12, 1, 'W'); rect(g, 2, -3, 5, -1, 'W');
+  rect(g, 6, -4, 9, -1, 'W'); rect(g, 10, -3, 13, -1, 'W');
+  rect(g, 2, 1, 13, 2, 'W'); px(g, 2, 2, 'x'); px(g, 13, 2, 'x');
+}
+function hatNight(g) {
+  rect(g, 2, 0, 9, 1, 'b'); px(g, 2, 1, 'B'); rect(g, 3, -2, 8, 0, 'b');
+  rect(g, 5, -3, 10, -2, 'b'); rect(g, 9, -2, 11, -1, 'b'); px(g, 10, 0, 'W');
+}
+function hatHeadphones(g) {
+  rect(g, 2, 1, 13, 1, 'k'); rect(g, 0, 3, 1, 6, 'k'); rect(g, 14, 3, 15, 6, 'k');
+  px(g, 0, 4, 'b'); px(g, 15, 4, 'b');
+}
+function hatHeadsetMic(g) {
+  hatHeadphones(g); rect(g, 13, 6, 15, 7, 'k'); px(g, 12, 7, 'r');
+}
+function hatHard(g) { // construction hard hat
+  rect(g, 4, -2, 11, 0, 'y'); rect(g, 2, 1, 13, 2, 'y');
+  px(g, 7, -3, 'y'); px(g, 8, -3, 'y'); px(g, 2, 2, 'o'); px(g, 13, 2, 'o');
+}
+function hatCapF(g, c) { // forward cap, c = color key (default teal-blue)
+  c = c || 'b';
+  rect(g, 3, -1, 12, 1, c); rect(g, 2, 1, 13, 1, c); rect(g, 10, 2, 15, 2, c);
+}
+function hatCapB(g, c) { // backward cap
+  c = c || 'r';
+  rect(g, 3, -1, 12, 1, c); rect(g, 2, 1, 13, 1, c); rect(g, 0, 2, 5, 2, c);
+}
+function hatCrown(g) {
+  rect(g, 3, 0, 12, 1, 'y'); px(g, 3, -1, 'y'); px(g, 7, -2, 'y'); px(g, 8, -2, 'y'); px(g, 12, -1, 'y');
+  px(g, 7, 0, 'r'); px(g, 8, 0, 'r');
+}
+function hatGrad(g) { // graduation cap
+  rect(g, 1, -1, 14, 0, 'k'); rect(g, 5, -2, 10, -1, 'k');
+  px(g, 14, 1, 'y'); px(g, 14, 2, 'y');
+}
+function hatBeanie(g, c) {
+  c = c || 'r';
+  rect(g, 3, -1, 12, 1, c); rect(g, 2, 1, 13, 2, c); px(g, 7, -2, 'W'); px(g, 8, -2, 'W');
+}
+function hatParty(g) {
+  rect(g, 4, 0, 11, 1, 'y'); rect(g, 5, -2, 10, -1, 'r'); rect(g, 6, -4, 9, -3, 'b'); px(g, 7, -5, 'y'); px(g, 8, -5, 'y');
+}
+function hatBeret(g) {
+  rect(g, 3, -1, 12, 1, 'r'); rect(g, 4, -2, 13, 0, 'r'); px(g, 8, -3, 'k');
+}
+function hatBandana(g, c) {
+  c = c || 'r';
+  rect(g, 2, 0, 13, 1, c); rect(g, 3, -1, 12, 0, c); px(g, 1, 1, c); px(g, 0, 2, c);
+}
+function hatSweatband(g, c) { c = c || 'W'; rect(g, 2, 1, 13, 2, c); }
+function hatHood(g) { // incognito hood
+  rect(g, 2, -1, 13, 0, 'G'); rect(g, 1, 1, 14, 2, 'G');
+  px(g, 1, 3, 'G'); px(g, 14, 3, 'G'); px(g, 1, 4, 'G'); px(g, 14, 4, 'G');
+}
+function hatMiner(g) { // helmet with lamp
+  rect(g, 3, -1, 12, 0, 'y'); rect(g, 2, 1, 13, 2, 'y'); rect(g, 6, 0, 9, 1, 'W'); px(g, 7, 0, 'i'); px(g, 8, 0, 'i');
+}
+function hatAntenna(g, f) {
+  px(g, 7, 0, 'G'); px(g, 8, 0, 'G'); px(g, 7, -1, 'G'); px(g, 8, -1, 'G');
+  if (f % 2) { px(g, 7, -2, 'r'); px(g, 8, -2, 'r'); } else { px(g, 7, -2, 'y'); px(g, 8, -2, 'y'); }
+}
+function hatSiren(g, f) { // rotating alert light
+  rect(g, 5, -1, 10, 0, f % 2 ? 'r' : 'o'); rect(g, 6, -2, 9, -1, 'r');
+  if (f % 2) { px(g, 4, -1, 'y'); px(g, 11, -1, 'y'); }
+}
+function hatFire(g) { // firefighter helmet
+  rect(g, 3, -1, 12, 0, 'r'); rect(g, 1, 1, 14, 2, 'r'); px(g, 7, 0, 'W'); px(g, 8, 0, 'W');
+}
+function gogglesFore(g) { // safety goggles on face
+  rect(g, 3, 4, 6, 5, 'i'); rect(g, 9, 4, 12, 5, 'i');
+  px(g, 7, 4, 'G'); px(g, 8, 4, 'G'); px(g, 2, 4, 'G'); px(g, 13, 4, 'G');
+}
+function glassesNerd(g) {
+  rect(g, 3, 5, 6, 6, 'k'); rect(g, 9, 5, 12, 6, 'k'); px(g, 7, 5, 'k'); px(g, 8, 5, 'k');
+  px(g, 4, 5, 'W'); px(g, 10, 5, 'W');
+}
+function glassesSun(g) {
+  rect(g, 3, 4, 6, 6, 'k'); rect(g, 9, 4, 12, 6, 'k'); px(g, 7, 4, 'k'); px(g, 8, 4, 'k');
+}
+function maskIncog(g) { // disguise: fake nose+mustache glasses
+  rect(g, 3, 4, 6, 5, 'k'); rect(g, 9, 4, 12, 5, 'k'); px(g, 7, 4, 'k'); px(g, 8, 4, 'k');
+  rect(g, 5, 7, 10, 7, 'k'); px(g, 7, 6, 'c'); px(g, 8, 6, 'c');
+}
+function vestSafety(g) { // hi-vis vest over lower body
+  rect(g, 3, 8, 5, 10, 'y'); rect(g, 10, 8, 12, 10, 'y');
+  px(g, 4, 9, 'W'); px(g, 11, 9, 'W');
+}
+
+/* ---- devices & held objects (mostly right side x 12..21, some left) ---- */
+function propLaptop(g) {
+  rect(g, 6, 10, 16, 14, 'l'); rect(g, 7, 11, 15, 13, 'k');
+  px(g, 10, 12, 'X'); px(g, 12, 12, 'X');
+  rect(g, 4, 15, 16, 15, 'G');
+  px(g, 5, 10, 'X'); px(g, 14, 10, 'X');
+}
+function propKeyboard(g, f) {
+  rect(g, 3, 13, 12, 15, 'l'); rect(g, 4, 14, 11, 14, 'k');
+  if (f % 2) { px(g, 5, 14, 'W'); px(g, 9, 14, 'W'); } else { px(g, 7, 14, 'W'); px(g, 11, 14, 'W'); }
+}
+function propMouse(g) { // computer mouse with cable, right side
+  rect(g, 17, 11, 19, 14, 'W'); px(g, 18, 11, 'G'); px(g, 18, 9, 'G'); px(g, 17, 10, 'G');
+  px(g, 18, 12, 'r');
+}
+function propGamepad(g) {
+  rect(g, 14, 11, 20, 13, 'G'); px(g, 14, 12, 'l'); px(g, 20, 12, 'l');
+  px(g, 15, 12, 'W'); px(g, 18, 11, 'r'); px(g, 19, 12, 'v');
+}
+function propJoystick(g, f) {
+  rect(g, 15, 13, 19, 14, 'G'); px(g, 17, 11 + (f % 2), 'G'); px(g, 17, 10 + (f % 2), 'r');
+}
+function propRemote(g, f) { // TV-style remote with signal
+  rect(g, 16, 8, 18, 13, 'G'); px(g, 17, 9, 'r'); px(g, 17, 11, 'W'); px(g, 17, 12, 'W');
+  if (f % 2) { px(g, 20, 7, 'i'); px(g, 21, 6, 'i'); } else { px(g, 20, 8, 'i'); }
+}
+function propMug(g, f) {
+  rect(g, 0, 7, 3, 9, 'W'); px(g, 3, 8, 'x'); px(g, 0, 9, 'x');
+  rect(g, 1, 8, 2, 8, 'c');
+  if (f % 2) { px(g, 1, 5, 'W'); px(g, 2, 4, 'W'); } else { px(g, 2, 5, 'W'); px(g, 1, 4, 'W'); }
+}
+function propCookie(g, f) {
+  rect(g, 16, 8, 19, 10, 'c'); px(g, 17, 8, 'm'); px(g, 18, 10, 'm');
+  if (f % 2) px(g, 19, 9, 'm');
+}
+function propBook(g) { // open book in front
+  rect(g, 4, 11, 11, 14, 'W'); px(g, 7, 11, 'x'); px(g, 8, 11, 'x');
+  px(g, 5, 12, 'G'); px(g, 6, 12, 'G'); px(g, 9, 12, 'G'); px(g, 10, 12, 'G');
+  px(g, 5, 13, 'G'); px(g, 9, 13, 'G'); px(g, 10, 13, 'G');
+}
+function propBookStack(g) {
+  rect(g, 15, 12, 20, 13, 'r'); rect(g, 16, 10, 20, 11, 'b'); rect(g, 15, 8, 19, 9, 'y');
+}
+function propPapers(g, f) {
+  rect(g, 14, 9, 18, 13, 'W'); rect(g, 15, 8 + (f % 2), 19, 12 + (f % 2), 'W');
+  px(g, 15, 10, 'G'); px(g, 16, 10, 'G'); px(g, 15, 11, 'G');
+}
+function propClipboard(g) {
+  rect(g, 14, 8, 19, 13, 'm'); rect(g, 15, 9, 18, 12, 'W'); rect(g, 15, 7, 18, 8, 'G');
+  px(g, 15, 10, 'v'); px(g, 16, 11, 'v'); px(g, 17, 9, 'v');
+}
+function propChecklist(g, f) { // clipboard with animated checkmarks
+  propClipboard(g);
+  if (f % 2) px(g, 18, 10, 'v');
+}
+function propPencil(g, f) {
+  var dy = f % 2;
+  rect(g, 16, 6 + dy, 17, 10 + dy, 'y'); px(g, 16, 5 + dy, 'W'); px(g, 17, 11 + dy, 'k');
+  px(g, 17, 6 + dy, 'o');
+}
+function propBrush(g, f) {
+  var dy = f % 2;
+  rect(g, 16, 6 + dy, 17, 9 + dy, 'm'); rect(g, 15, 10 + dy, 18, 11 + dy, 'b');
+}
+function propPalette(g) {
+  rect(g, 14, 9, 18, 12, 'm'); px(g, 15, 10, 'r'); px(g, 17, 10, 'y'); px(g, 16, 11, 'b'); px(g, 18, 11, 'v');
+}
+function propWrench(g, f) {
+  var dy = f % 2;
+  rect(g, 16, 7 + dy, 17, 12 + dy, 'G'); rect(g, 15, 6 + dy, 18, 7 + dy, 'g');
+}
+function propScrewdriver(g, f) {
+  var dx = f % 2;
+  rect(g, 16 + dx, 8, 17 + dx, 10, 'G'); rect(g, 16 + dx, 11, 17 + dx, 13, 'r');
+}
+function propHammer(g, f) {
+  if (f % 2) { rect(g, 16, 6, 17, 11, 'm'); rect(g, 14, 5, 19, 6, 'G'); }
+  else { rect(g, 16, 8, 17, 13, 'm'); rect(g, 14, 7, 19, 8, 'G'); }
+}
+function propToolbox(g) {
+  rect(g, 14, 10, 20, 14, 'r'); rect(g, 16, 8, 18, 9, 'G'); px(g, 17, 11, 'y'); px(g, 14, 12, 'G'); px(g, 20, 12, 'G');
+}
+function propDuctTape(g) { // silver tape patch on body
+  rect(g, 6, 8, 9, 9, 'g'); px(g, 6, 8, 'G'); px(g, 9, 9, 'G');
+}
+function propBandage(g) { // crossed band-aid on body
+  px(g, 6, 8, 'W'); px(g, 7, 9, 'W'); px(g, 8, 8, 'W'); px(g, 7, 8, 'c');
+}
+function propBroom(g, f) {
+  var dx = f % 2;
+  rect(g, 16 + dx, 4, 17 + dx, 11, 'm'); rect(g, 15 + dx, 12, 18 + dx, 14, 'y');
+}
+function propBucket(g, f) {
+  rect(g, 15, 11, 19, 14, 'b'); px(g, 15, 11, 'B'); px(g, 19, 11, 'B');
+  if (f % 2) { px(g, 16, 10, 'i'); px(g, 18, 9, 'i'); } else { px(g, 17, 10, 'W'); }
+}
+function propBin(g) { // trash bin
+  rect(g, 15, 9, 19, 14, 'G'); rect(g, 14, 8, 20, 8, 'g'); px(g, 16, 10, 'k'); px(g, 18, 10, 'k');
+}
+function propSpray(g, f) { // spray bottle with mist
+  rect(g, 15, 9, 17, 13, 'i'); rect(g, 15, 7, 18, 8, 'G'); px(g, 16, 10, 'W');
+  if (f % 2) { px(g, 20, 6, 'i'); px(g, 21, 7, 'i'); px(g, 20, 8, 'i'); }
+}
+function propNet(g, f) { // bug net
+  var dy = f % 2;
+  rect(g, 17, 5 + dy, 18, 9 + dy, 'm'); rect(g, 15, 2 + dy, 20, 4 + dy, 'G');
+  rect(g, 16, 3 + dy, 19, 3 + dy, 'l');
+}
+function propBug(g, f) { // a bug ( beetle )
+  rect(g, 16, 10, 18, 12, 'r'); px(g, 17, 10, 'k');
+  px(g, 15, 10, 'G'); px(g, 19, 10, 'G'); px(g, 15, 12, 'G'); px(g, 19, 12, 'G');
+  if (f % 2) { px(g, 16, 9, 'G'); px(g, 18, 9, 'G'); }
+}
+function propBugDead(g) { // squashed bug with X eyes
+  rect(g, 16, 11, 18, 12, 'G'); px(g, 16, 11, 'r'); px(g, 18, 11, 'r');
+  px(g, 15, 12, 'G'); px(g, 19, 12, 'G');
+}
+function propTube(g, f) { // test tube bubbling
+  rect(g, 16, 7, 17, 12, 'W'); rect(g, 16, 10, 17, 12, 'v');
+  if (f % 2) { px(g, 16, 8, 'v'); px(g, 17, 6, 'v'); } else { px(g, 17, 9, 'v'); }
+}
+function propFlask(g, f) {
+  rect(g, 16, 7, 17, 9, 'W'); rect(g, 15, 10, 18, 12, 'W'); rect(g, 15, 11, 18, 12, 'b');
+  if (f % 2) px(g, 16, 10, 'b'); else px(g, 17, 10, 'b');
+}
+function propMicroscope(g) {
+  rect(g, 16, 7, 18, 9, 'G'); rect(g, 17, 10, 17, 12, 'G'); rect(g, 15, 13, 20, 13, 'G'); px(g, 17, 8, 'i');
+}
+function propSteth(g) { // stethoscope around body
+  rect(g, 5, 8, 6, 10, 'k'); rect(g, 9, 8, 10, 10, 'k'); rect(g, 6, 11, 9, 11, 'k'); px(g, 7, 12, 'G'); px(g, 8, 12, 'G');
+}
+function propShield(g, c) {
+  c = c || 'b';
+  rect(g, 15, 7, 19, 10, c); rect(g, 16, 11, 18, 11, c); px(g, 17, 12, c); px(g, 17, 8, 'W');
+}
+function propShieldCheck(g) { propShield(g, 'v'); px(g, 16, 9, 'W'); px(g, 17, 10, 'W'); px(g, 18, 8, 'W'); }
+function propShieldBug(g) { propShield(g, 'b'); px(g, 17, 9, 'r'); px(g, 16, 10, 'r'); px(g, 18, 10, 'r'); }
+function propKey(g, f) {
+  var dy = f % 2;
+  rect(g, 15, 8 + dy, 19, 8 + dy, 'y'); rect(g, 15, 7 + dy, 16, 9 + dy, 'y');
+  px(g, 18, 9 + dy, 'y'); px(g, 19, 9 + dy, 'y');
+}
+function propLock(g, locked) {
+  rect(g, 15, 10, 19, 14, 'y'); px(g, 17, 12, 'k');
+  if (locked) { rect(g, 16, 7, 18, 9, 'G'); }
+  else { rect(g, 16, 8, 18, 9, 'G'); px(g, 18, 7, 'G'); }
+}
+function propSafe(g) {
+  rect(g, 14, 8, 20, 14, 'G'); rect(g, 15, 9, 19, 13, 'k'); px(g, 17, 11, 'y'); px(g, 16, 10, 'l'); px(g, 18, 10, 'l');
+}
+function propBricks(g) { // firewall wall segment
+  rect(g, 14, 8, 20, 13, 'c');
+  px(g, 15, 9, 'm'); px(g, 18, 9, 'm'); px(g, 16, 11, 'm'); px(g, 19, 11, 'm');
+  rect(g, 14, 10, 20, 10, 'm'); rect(g, 14, 12, 20, 12, 'm');
+}
+function propCamera(g, f) {
+  rect(g, 14, 8, 20, 12, 'G'); rect(g, 15, 9, 19, 11, 'k'); rect(g, 16, 9, 18, 11, 'G'); px(g, 17, 10, 'i');
+  if (f % 2) { px(g, 15, 6, 'y'); px(g, 19, 6, 'y'); px(g, 17, 5, 'y'); }
+}
+function propBinoculars(g) {
+  rect(g, 4, 4, 6, 6, 'k'); rect(g, 9, 4, 11, 6, 'k'); px(g, 7, 5, 'k'); px(g, 8, 5, 'k');
+  px(g, 5, 5, 'i'); px(g, 10, 5, 'i');
+}
+function propTelescope(g, f) {
+  rect(g, 14, 4, 21, 6, 'B'); rect(g, 20, 3, 21, 7, 'b'); px(g, 15, 5, 'i');
+  px(g, 17, 8, 'G'); px(g, 18, 9 + (f % 2), 'G');
+}
+function propFlashlight(g, f) {
+  rect(g, 15, 8, 18, 10, 'G'); px(g, 15, 9, 'k');
+  if (f % 2) { px(g, 20, 7, 'y'); px(g, 21, 9, 'y'); px(g, 20, 11, 'y'); }
+  else { px(g, 19, 9, 'y'); }
+}
+function propBulb(g, f) { // idea lightbulb above-right
+  rect(g, 16, 3, 19, 5, f % 2 ? 'y' : 'W'); rect(g, 17, 6, 18, 7, 'G');
+  if (f % 2) { px(g, 14, 3, 'y'); px(g, 21, 3, 'y'); px(g, 14, 6, 'y'); px(g, 21, 6, 'y'); }
+}
+function propWand(g, f) {
+  rect(g, 14, 5, 15, 8, 'G');
+  if (f % 2) { px(g, 13, 4, 'y'); px(g, 15, 3, 'y'); } else { px(g, 15, 4, 'y'); px(g, 12, 3, 'y'); }
+}
+function propPan(g, f) {
+  rect(g, 11, 8, 15, 9, 'k'); px(g, 15, 8, 'G'); px(g, 15, 9, 'G');
+  if (f % 2) { px(g, 12, 7, 'y'); px(g, 14, 6, 'y'); } else { px(g, 13, 6, 'y'); }
+}
+function propRocket(g, f) {
+  rect(g, 12, 4, 14, 6, 'W'); px(g, 13, 3, 'r'); px(g, 13, 5, 'b');
+  px(g, 12, 7, 'B'); px(g, 14, 7, 'B');
+  if (f % 2) { px(g, 13, 8, 'y'); px(g, 13, 9, 'o'); } else { px(g, 13, 8, 'o'); px(g, 13, 9, 'y'); }
+}
+function propPhone(g, f) {
+  rect(g, 15, 7, 18, 12, 'G'); rect(g, 15, 8, 18, 11, 'i'); px(g, 16, 12, 'W');
+  if (f % 2) { px(g, 20, 6, 'v'); px(g, 21, 5, 'v'); }
+}
+function propTablet(g) {
+  rect(g, 13, 8, 19, 13, 'k'); rect(g, 14, 9, 18, 12, 'i'); px(g, 16, 10, 'X'); px(g, 16, 11, 'y');
+}
+
+/* ---- computing & tech ---- */
+function propTerminal(g, f) { // dark window with >_
+  rect(g, 12, 6, 21, 12, 'l'); rect(g, 13, 8, 20, 11, 'k'); rect(g, 12, 6, 21, 7, 'l'); px(g, 13, 6, 'r'); px(g, 15, 6, 'y');
+  px(g, 14, 9, 'v'); px(g, 15, 10, 'v'); px(g, 14, 11, 'v');
+  if (f % 2) rect(g, 17, 10, 19, 10, 'v');
+}
+function propCodeBrackets(g, f) { // </> floating right
+  px(g, 15, 7, 'W'); px(g, 14, 8, 'W'); px(g, 15, 9, 'W');
+  px(g, 19, 7, 'W'); px(g, 20, 8, 'W'); px(g, 19, 9, 'W');
+  px(g, 17, 7 + (f % 2), 'v'); px(g, 16, 8 + (f % 2), 'v');
+}
+function propGit(g) { // branch graph: two nodes merging
+  px(g, 15, 6, 'o'); px(g, 15, 7, 'o'); px(g, 15, 8, 'o'); px(g, 15, 9, 'o');
+  px(g, 18, 5, 'v'); px(g, 18, 6, 'v'); px(g, 17, 7, 'v'); px(g, 16, 8, 'v');
+  px(g, 15, 6, 'W'); px(g, 18, 5, 'W');
+}
+function propDB(g) { // database cylinder
+  rect(g, 14, 7, 19, 13, 'g'); rect(g, 14, 7, 19, 8, 'W');
+  rect(g, 14, 10, 19, 10, 'W'); px(g, 15, 12, 'G'); px(g, 17, 12, 'G');
+}
+function propServer(g, f) {
+  rect(g, 14, 6, 20, 13, 'G'); rect(g, 15, 7, 19, 8, 'k'); rect(g, 15, 10, 19, 11, 'k');
+  px(g, 19, 7, f % 2 ? 'v' : 'y'); px(g, 19, 10, f % 2 ? 'y' : 'v');
+}
+function propCloud(g, f) {
+  rect(g, 14, 8, 20, 10, 'W'); rect(g, 15, 7, 18, 7, 'W'); px(g, 19, 7, 'W');
+  if (f % 2) { px(g, 15, 12, 'i'); px(g, 18, 12, 'i'); } else { px(g, 16, 12, 'i'); px(g, 19, 12, 'i'); }
+}
+function propFolder(g, open) {
+  rect(g, 13, 8, 20, 13, 'y'); rect(g, 13, 7, 16, 8, 'y');
+  if (open) { rect(g, 14, 9, 19, 10, 'W'); px(g, 15, 9, 'G'); px(g, 16, 9, 'G'); }
+}
+function propBox(g, f) { // package with tape
+  rect(g, 14, 9, 20, 14, 'c'); rect(g, 16, 9, 17, 14, 'm'); px(g, 16, 8, 'W'); px(g, 17, 8, 'W');
+  if (f % 2) px(g, 15, 10, 'm');
+}
+function propGift(g) {
+  rect(g, 14, 10, 20, 14, 'r'); rect(g, 16, 8, 17, 14, 'y'); px(g, 15, 8, 'y'); px(g, 18, 8, 'y');
+}
+function propFloppy(g) {
+  rect(g, 14, 7, 19, 13, 'b'); rect(g, 15, 7, 18, 9, 'G'); rect(g, 15, 11, 18, 12, 'W'); px(g, 17, 8, 'W');
+}
+function propUSB(g) {
+  rect(g, 14, 9, 19, 11, 'G'); rect(g, 19, 9, 21, 11, 'g'); px(g, 20, 9, 'G'); px(g, 20, 11, 'G');
+}
+function propHDD(g, f) {
+  rect(g, 14, 8, 20, 13, 'G'); px(g, 17, 10, 'k'); px(g, 17, 10, 'l'); px(g, 19, 12, f % 2 ? 'v' : 'y');
+}
+function propChip(g, bolt) { // RAM/CPU chip
+  rect(g, 14, 8, 19, 12, 'G'); rect(g, 15, 9, 18, 11, 'k');
+  px(g, 14, 7, 'G'); px(g, 16, 7, 'G'); px(g, 18, 7, 'G'); px(g, 14, 13, 'G'); px(g, 16, 13, 'G'); px(g, 18, 13, 'G');
+  if (bolt) { px(g, 16, 9, 'y'); px(g, 17, 10, 'y'); px(g, 16, 11, 'y'); }
+  else { px(g, 15, 9, 'X'); px(g, 17, 9, 'X'); px(g, 15, 11, 'X'); px(g, 17, 11, 'X'); }
+}
+function propBattery(g, level, f) {
+  rect(g, 14, 8, 20, 12, 'W'); px(g, 21, 10, 'W');
+  if (level === 'low') { rect(g, 15, 9, 15, 11, 'r'); if (f % 2) px(g, 17, 10, 'r'); }
+  else if (level === 'charging') { rect(g, 15, 9, 18, 11, 'v'); px(g, 17, 9, 'y'); px(g, 18, 10, 'y'); if (f % 2) px(g, 19, 9, 'y'); }
+  else rect(g, 15, 9, 19, 11, 'v');
+}
+function propPlug(g, connected) {
+  rect(g, 14, 9, 17, 11, 'k'); px(g, 18, 9, 'g'); px(g, 18, 11, 'g');
+  if (connected) { rect(g, 19, 9, 21, 11, 'G'); }
+  else { px(g, 20, 8, 'r'); px(g, 21, 12, 'r'); }
+}
+function propCable(g, f) { // ethernet cable
+  rect(g, 14, 11, 18, 12, 'b'); px(g, 19, 11, 'y'); px(g, 20, 11, 'y');
+  if (f % 2) px(g, 16, 10, 'b');
+}
+function propAntenna(g, f) { // mini wifi router with animated signal arcs
+  rect(g, 15, 12, 19, 13, 'G'); px(g, 17, 10, 'G'); px(g, 17, 11, 'G');
+  px(g, 15, 12, 'v');
+  if (f % 2) { px(g, 16, 9, 'W'); px(g, 18, 9, 'W'); px(g, 15, 8, 'W'); px(g, 19, 8, 'W'); }
+  else { px(g, 16, 9, 'W'); px(g, 18, 9, 'W'); }
+}
+function propDish(g, f) { // satellite dish
+  rect(g, 15, 7, 18, 10, 'g'); px(g, 19, 6, 'G'); px(g, 20, 5, 'G'); px(g, 16, 11, 'G');
+  if (f % 2) { px(g, 20, 3, 'i'); px(g, 21, 2, 'i'); }
+}
+function propRadar(g, f) {
+  rect(g, 14, 7, 20, 13, 'G'); rect(g, 15, 8, 19, 12, 'k'); px(g, 17, 10, 'v');
+  if (f % 2) { px(g, 18, 9, 'v'); px(g, 19, 8, 'v'); } else { px(g, 16, 9, 'v'); px(g, 15, 8, 'v'); }
+}
+function propGlobe(g, f) {
+  rect(g, 14, 7, 19, 12, 'b'); rect(g, 16, 7, 17, 12, 'i');
+  if (f % 2) { rect(g, 14, 9, 19, 9, 'i'); } else { rect(g, 14, 10, 19, 10, 'i'); }
+}
+function propMap(g) {
+  rect(g, 13, 7, 20, 12, 'W'); px(g, 15, 8, 'v'); px(g, 16, 10, 'y'); px(g, 18, 9, 'r'); px(g, 19, 11, 'G');
+}
+function propCompass(g, f) {
+  rect(g, 15, 7, 19, 11, 'G'); rect(g, 16, 8, 18, 10, 'W');
+  if (f % 2) { px(g, 17, 8, 'r'); } else { px(g, 17, 10, 'b'); }
+}
+function propCursor(g, f) { // the Pointer-7 style cursor arrow
+  px(g, 16, 5, 'W'); px(g, 16, 6, 'W'); px(g, 17, 6, 'W'); px(g, 16, 7, 'W'); px(g, 17, 7, 'W'); px(g, 18, 7, 'W');
+  px(g, 16, 8, 'W'); px(g, 17, 8, 'W'); px(g, 16, 9, 'W'); px(g, 18 + (f % 2), 9, 'W');
+}
+function propCrosshair(g, f) {
+  px(g, 17, 7, 'r'); px(g, 17, 13, 'r'); px(g, 14, 10, 'r'); px(g, 20, 10, 'r');
+  if (f % 2) px(g, 17, 10, 'r'); else { px(g, 16, 10, 'y'); px(g, 18, 10, 'y'); }
+}
+function propGauge(g, f) {
+  rect(g, 14, 8, 20, 12, 'k'); rect(g, 15, 9, 19, 11, 'G');
+  if (f % 2) { px(g, 18, 10, 'v'); } else { px(g, 16, 10, 'y'); }
+}
+function propGear(g, f, cx, cy, c) { // single gear at cx,cy
+  c = c || 'g'; cx = cx || 17; cy = cy || 10;
+  px(g, cx, cy - 2, c); px(g, cx, cy + 2, c); px(g, cx - 2, cy, c); px(g, cx + 2, cy, c);
+  if (f % 2) { px(g, cx - 1, cy - 1, c); px(g, cx + 1, cy + 1, c); }
+  else { px(g, cx + 1, cy - 1, c); px(g, cx - 1, cy + 1, c); }
+  px(g, cx, cy, 'W');
+}
+function propGears(g, f) {
+  propGear(g, f, 16, 9, 'g'); propGear(g, (f + 1) % 2, 19, 12, 'G');
+}
+function propClock(g, f) {
+  rect(g, 15, 7, 19, 11, 'W'); px(g, 17, 8, 'k');
+  if (f % 2) px(g, 18, 9, 'k'); else px(g, 17, 9, 'k');
+}
+function propAlarm(g, f) {
+  rect(g, 15, 8, 19, 12, 'r'); px(g, 15, 7, 'y'); px(g, 19, 7, 'y'); px(g, 17, 9, 'W');
+  if (f % 2) px(g, 17, 10, 'W'); else px(g, 18, 10, 'W');
+}
+function propStopwatch(g, f) {
+  rect(g, 15, 8, 19, 12, 'b'); px(g, 17, 7, 'G'); px(g, 17, 9, 'W');
+  if (f % 2) px(g, 18, 10, 'W'); else px(g, 17, 11, 'W');
+}
+function propHourglass(g, f) {
+  rect(g, 15, 6, 19, 7, 'W'); rect(g, 15, 12, 19, 13, 'W');
+  px(g, 16, 8, 'W'); px(g, 18, 8, 'W'); px(g, 17, 9, 'y'); px(g, 16, 11, 'W'); px(g, 18, 11, 'W');
+  if (f % 2) { px(g, 17, 7, 'y'); px(g, 17, 11, 'y'); } else { px(g, 17, 10, 'y'); px(g, 16, 12, 'y'); px(g, 18, 12, 'y'); }
+}
+function propCalendar(g, f) {
+  rect(g, 14, 7, 20, 13, 'W'); rect(g, 14, 7, 20, 8, 'r');
+  px(g, 16, 10, 'G'); px(g, 18, 10, 'G'); px(g, 16, 12, 'G');
+  if (f % 2) px(g, 18, 12, 'v');
+}
+function propBell(g, f) {
+  rect(g, 15, 8, 19, 11, 'y'); px(g, 16, 7, 'y'); px(g, 17, 6, 'y'); px(g, 18, 7, 'y'); px(g, 17, 12, 'o');
+  if (f % 2) { px(g, 14, 8, 'y'); px(g, 20, 8, 'y'); }
+}
+function propEnvelope(g, f) {
+  rect(g, 14, 8, 20, 12, 'W'); px(g, 14, 8, 'G'); px(g, 20, 8, 'G');
+  px(g, 15, 9, 'G'); px(g, 19, 9, 'G'); px(g, 16, 10, 'G'); px(g, 18, 10, 'G'); px(g, 17, 11, 'G');
+  if (f % 2) px(g, 17, 7, 'r');
+}
+function propPaperPlane(g, f) {
+  var dy = f % 2;
+  px(g, 15, 8 + dy, 'W'); px(g, 16, 9 + dy, 'W'); px(g, 17, 9 + dy, 'W'); px(g, 18, 10 + dy, 'W'); px(g, 19, 10 + dy, 'W'); px(g, 17, 10 + dy, 'g');
+}
+function propMegaphone(g, f) {
+  rect(g, 14, 9, 17, 11, 'r'); rect(g, 18, 8, 19, 12, 'r'); px(g, 14, 12, 'G');
+  if (f % 2) { px(g, 21, 8, 'y'); px(g, 21, 12, 'y'); }
+}
+function propMic(g, f) {
+  rect(g, 16, 7, 18, 10, 'G'); px(g, 17, 11, 'G'); px(g, 17, 12, 'G'); px(g, 16, 13, 'G'); px(g, 18, 13, 'G');
+  if (f % 2) { px(g, 14, 8, 'i'); px(g, 20, 8, 'i'); } else { px(g, 15, 6, 'i'); px(g, 19, 6, 'i'); }
+}
+function propSpeaker(g, f) {
+  rect(g, 14, 8, 16, 12, 'G'); rect(g, 17, 9, 18, 11, 'G');
+  if (f % 2) { px(g, 20, 9, 'i'); px(g, 20, 11, 'i'); } else { px(g, 20, 10, 'i'); }
+}
+function propMusicNote(g, f) {
+  var dy = f % 2;
+  px(g, 17, 6 + dy, 'W'); px(g, 17, 7 + dy, 'W'); px(g, 17, 8 + dy, 'W'); px(g, 18, 6 + dy, 'W'); px(g, 19, 6 + dy, 'W');
+  px(g, 16, 9 + dy, 'W'); px(g, 17, 9 + dy, 'W'); px(g, 19, 8 + dy, 'W');
+}
+function propClapper(g, f) {
+  rect(g, 14, 9, 20, 13, 'G');
+  if (f % 2) { rect(g, 14, 7, 20, 8, 'G'); } else { rect(g, 14, 6, 20, 7, 'G'); }
+  px(g, 15, 7 - (f % 2), 'W'); px(g, 17, 7 - (f % 2), 'W'); px(g, 19, 7 - (f % 2), 'W');
+  px(g, 15, 11, 'W'); px(g, 16, 11, 'W');
+}
+function propPicture(g, f) {
+  rect(g, 14, 7, 20, 12, 'W'); rect(g, 15, 8, 19, 11, 'i'); px(g, 16, 10, 'v'); px(g, 18, 9, 'v'); px(g, 16, 8, 'y');
+  if (f % 2) px(g, 19, 8, 'y');
+}
+function propChartBoard(g, f) {
+  rect(g, 13, 6, 20, 12, 'W'); px(g, 14, 10, 'b'); px(g, 14, 11, 'b'); px(g, 16, 9, 'v'); px(g, 16, 10, 'v'); px(g, 16, 11, 'v');
+  if (f % 2) { px(g, 18, 8, 'y'); px(g, 18, 9, 'y'); px(g, 18, 10, 'y'); px(g, 18, 11, 'y'); }
+  else { px(g, 18, 9, 'y'); px(g, 18, 10, 'y'); px(g, 18, 11, 'y'); }
+}
+function propCalculator(g, f) {
+  rect(g, 15, 7, 19, 13, 'k'); rect(g, 15, 7, 19, 8, 'i');
+  px(g, 15, 10, 'W'); px(g, 17, 10, 'W'); px(g, 19, 10, 'W'); px(g, 15, 12, 'W'); px(g, 17, 12, 'W');
+  if (f % 2) px(g, 19, 12, 'v');
+}
+function propScroll(g, f) {
+  rect(g, 14, 8, 19, 12, 'W'); px(g, 14, 7, 'm'); px(g, 19, 13, 'm');
+  px(g, 15, 9, 'G'); px(g, 16, 9, 'G'); px(g, 17, 9, 'G'); px(g, 15, 11, 'G'); px(g, 16, 11, 'G');
+  if (f % 2) px(g, 18, 11, 'G');
+}
+function propPrinter(g, f) {
+  rect(g, 14, 8, 20, 11, 'G'); rect(g, 15, 12, 19, 14, 'W');
+  if (f % 2) rect(g, 15, 11, 19, 13, 'W');
+  px(g, 19, 9, 'v'); px(g, 16, 13, 'G');
+}
+function propArrowDown(g, f) { // download into tray
+  var dy = f % 2;
+  px(g, 17, 5 + dy, 'v'); px(g, 17, 6 + dy, 'v'); px(g, 17, 7 + dy, 'v');
+  px(g, 16, 7 + dy, 'v'); px(g, 18, 7 + dy, 'v');
+  rect(g, 14, 11, 20, 13, 'G');
+}
+function propArrowUp(g, f) {
+  var dy = f % 2;
+  px(g, 17, 6 - dy, 'b'); px(g, 17, 7 - dy, 'b'); px(g, 17, 8 - dy, 'b');
+  px(g, 16, 7 - dy, 'b'); px(g, 18, 7 - dy, 'b');
+  rect(g, 14, 11, 20, 13, 'G');
+}
+function propSync(g, f) {
+  if (f % 2) { px(g, 15, 8, 'v'); px(g, 16, 7, 'v'); px(g, 17, 8, 'v'); px(g, 19, 11, 'b'); px(g, 18, 12, 'b'); px(g, 17, 11, 'b'); }
+  else { px(g, 19, 8, 'v'); px(g, 18, 7, 'v'); px(g, 17, 8, 'v'); px(g, 15, 11, 'b'); px(g, 16, 12, 'b'); px(g, 17, 11, 'b'); }
+}
+function propMagnet(g, f) {
+  rect(g, 15, 7, 16, 11, 'r'); rect(g, 18, 7, 19, 11, 'r'); rect(g, 15, 11, 19, 11, 'r');
+  px(g, 15, 7, 'W'); px(g, 18, 7, 'W');
+  if (f % 2) { px(g, 17, 13, 'y'); px(g, 16, 14, 'y'); }
+}
+function propFishing(g, f) { // rod with bobber
+  px(g, 16, 4, 'm'); px(g, 17, 5, 'm'); px(g, 18, 6, 'm'); px(g, 19, 7, 'm');
+  px(g, 19, 8, 'G'); px(g, 19, 9 + (f % 2), 'G'); px(g, 19, 10 + (f % 2), 'r');
+}
+function propTarget(g, f) {
+  rect(g, 15, 7, 19, 11, 'W'); rect(g, 16, 8, 18, 10, 'r'); px(g, 17, 9, 'W');
+  if (f % 2) px(g, 17, 9, 'r');
+}
+function propDart(g) {
+  propTarget(g, 1); px(g, 19, 5, 'G'); px(g, 18, 6, 'G'); px(g, 17, 7, 'G'); px(g, 20, 4, 'r');
+}
+function propTrophy(g, f) {
+  rect(g, 15, 6, 19, 9, 'y'); px(g, 14, 7, 'y'); px(g, 20, 7, 'y'); px(g, 17, 10, 'y'); rect(g, 15, 11, 19, 12, 'y');
+  if (f % 2) { px(g, 14, 4, 'y'); px(g, 20, 4, 'y'); }
+}
+function propMedal(g) {
+  px(g, 15, 7, 'r'); px(g, 19, 7, 'r'); px(g, 16, 8, 'r'); px(g, 18, 8, 'r');
+  rect(g, 15, 9, 19, 12, 'y'); px(g, 17, 10, 'W');
+}
+function propFlag(g, f) {
+  px(g, 16, 5, 'm'); px(g, 16, 6, 'm'); px(g, 16, 7, 'm'); px(g, 16, 8, 'm'); px(g, 16, 9, 'm');
+  if (f % 2) { rect(g, 17, 5, 20, 7, 'v'); } else { rect(g, 17, 5, 19, 7, 'v'); px(g, 20, 6, 'v'); }
+}
+function propStar(g, f) {
+  px(g, 17, 6, 'y'); px(g, 16, 8, 'y'); px(g, 17, 8, 'y'); px(g, 18, 8, 'y'); px(g, 17, 9, 'y');
+  if (f % 2) { px(g, 16, 10, 'y'); px(g, 18, 10, 'y'); px(g, 15, 7, 'y'); px(g, 19, 7, 'y'); }
+  else { px(g, 16, 10, 'y'); px(g, 18, 10, 'y'); }
+}
+function propAnchor(g) {
+  px(g, 17, 6, 'G'); rect(g, 16, 7, 18, 10, 'G'); px(g, 15, 9, 'G'); px(g, 19, 9, 'G'); px(g, 15, 11, 'G'); px(g, 19, 11, 'G');
+}
+function propChain(g, broken) {
+  rect(g, 14, 8, 17, 10, 'G'); rect(g, 17, 10, 20, 12, 'G');
+  if (broken) { px(g, 17, 9, 'r'); px(g, 16, 12, 'r'); px(g, 20, 7, 'r'); }
+  else px(g, 17, 9, 'G');
+}
+function propBackpack(g) {
+  rect(g, 14, 8, 18, 13, 'o'); rect(g, 15, 10, 17, 12, 'c'); px(g, 15, 7, 'm'); px(g, 17, 7, 'm');
+}
+function propSuitcase(g) {
+  rect(g, 14, 8, 20, 13, 'm'); rect(g, 16, 7, 18, 7, 'G'); px(g, 15, 10, 'y'); px(g, 19, 10, 'y');
+}
+function propParachute(g, f) {
+  rect(g, 10, -5, 18, -3, 'r'); px(g, 9, -4, 'r'); px(g, 19, -4, 'r');
+  px(g, 11, -2, 'W'); px(g, 17, -2, 'W'); px(g, 12, -1, 'W'); px(g, 16, -1, 'W');
+  if (f % 2) { px(g, 10, -6, 'W'); px(g, 18, -6, 'W'); }
+}
+function propLifebuoy(g) {
+  rect(g, 15, 7, 19, 11, 'W'); px(g, 15, 7, 'r'); px(g, 19, 7, 'r'); px(g, 15, 11, 'r'); px(g, 19, 11, 'r');
+  px(g, 17, 9, 'X'); px(g, 16, 9, 'r'); px(g, 18, 9, 'r');
+}
+function propFirstAid(g) {
+  rect(g, 14, 8, 20, 13, 'W'); px(g, 17, 9, 'r'); px(g, 17, 10, 'r'); px(g, 17, 11, 'r'); px(g, 16, 10, 'r'); px(g, 18, 10, 'r');
+  rect(g, 16, 7, 18, 7, 'G');
+}
+function propCone(g) {
+  rect(g, 16, 9, 18, 9, 'o'); rect(g, 15, 10, 19, 10, 'W'); rect(g, 14, 11, 20, 12, 'o'); rect(g, 13, 13, 21, 13, 'G');
+}
+function propBarrier(g) {
+  rect(g, 13, 8, 21, 10, 'W'); px(g, 14, 8, 'o'); px(g, 17, 9, 'o'); px(g, 20, 8, 'o'); px(g, 16, 8, 'o'); px(g, 19, 9, 'o');
+  px(g, 14, 12, 'G'); px(g, 20, 12, 'G');
+}
+function propUmbrella(g, f) {
+  rect(g, 12, 3, 20, 5, 'b'); px(g, 13, 6, 'b'); px(g, 16, 6, 'b'); px(g, 19, 6, 'b'); px(g, 16, 2, 'y');
+  px(g, 16, 7, 'G'); px(g, 16, 8, 'G'); px(g, 16, 9, 'G');
+  if (f % 2) { px(g, 12, 8, 'i'); px(g, 20, 9, 'i'); }
+}
+function propSnail(g, f) {
+  rect(g, 15, 11, 20, 13, 'c'); rect(g, 16, 9, 19, 11, 'y'); px(g, 17, 10, 'o'); px(g, 20, 10, 'm');
+  if (f % 2) px(g, 20, 9, 'm');
+}
+function propTurtle(g, f) {
+  rect(g, 15, 10, 19, 12, 'v'); rect(g, 16, 9, 18, 12, 'X'); px(g, 20, 11, 'v'); px(g, 15, 13, 'v'); px(g, 19, 13, 'v');
+  if (f % 2) px(g, 17, 10, 'x');
+}
+function propSnowflake(g, f) {
+  px(g, 17, 7, 'i'); px(g, 17, 9, 'i'); px(g, 15, 8, 'i'); px(g, 19, 8, 'i');
+  if (f % 2) { px(g, 16, 7, 'i'); px(g, 18, 9, 'i'); } else { px(g, 18, 7, 'i'); px(g, 16, 9, 'i'); }
+}
+function propThermo(g, hot) {
+  rect(g, 17, 6, 17, 10, 'W'); rect(g, 16, 11, 18, 13, hot ? 'r' : 'i'); px(g, 17, 10, hot ? 'r' : 'i');
+}
+function propFan(g, f) {
+  rect(g, 16, 11, 18, 13, 'G');
+  if (f % 2) { px(g, 16, 7, 'g'); px(g, 18, 7, 'g'); px(g, 17, 8, 'g'); px(g, 16, 9, 'g'); px(g, 18, 9, 'g'); }
+  else { px(g, 17, 7, 'g'); px(g, 16, 8, 'g'); px(g, 18, 8, 'g'); px(g, 17, 9, 'g'); }
+}
+function propBolt(g, f) {
+  px(g, 18, 5, 'y'); px(g, 17, 6, 'y'); px(g, 18, 6, 'y'); px(g, 16, 7, 'y'); px(g, 17, 7, 'y');
+  px(g, 16, 8, 'y'); px(g, 15, 9, 'y'); if (f % 2) px(g, 17, 9, 'y');
+}
+function propCrystal(g, f) {
+  rect(g, 15, 7, 19, 10, 'i'); rect(g, 16, 11, 18, 12, 'G'); px(g, 16, 8, 'W');
+  if (f % 2) { px(g, 14, 6, 'i'); px(g, 20, 6, 'i'); }
+}
+function propDice(g, f) {
+  rect(g, 15, 8, 19, 12, 'W');
+  if (f % 2) { px(g, 16, 9, 'k'); px(g, 18, 9, 'k'); px(g, 16, 11, 'k'); px(g, 18, 11, 'k'); }
+  else { px(g, 16, 9, 'k'); px(g, 17, 10, 'k'); px(g, 18, 11, 'k'); }
+}
+function propChess(g) {
+  px(g, 17, 6, 'G'); rect(g, 16, 7, 17, 8, 'G'); px(g, 18, 7, 'G'); rect(g, 16, 9, 18, 11, 'G'); rect(g, 15, 12, 19, 12, 'G');
+}
+function propPuzzle(g) {
+  rect(g, 15, 8, 18, 12, 'o'); px(g, 19, 9, 'o'); px(g, 16, 7, 'o'); px(g, 17, 10, 'X');
+}
+function propScissors(g, f) {
+  if (f % 2) { px(g, 15, 8, 'G'); px(g, 17, 10, 'G'); px(g, 19, 12, 'G'); px(g, 15, 12, 'G'); px(g, 17, 10, 'G'); px(g, 19, 8, 'G'); }
+  else { px(g, 15, 8, 'G'); px(g, 16, 9, 'G'); px(g, 17, 10, 'G'); px(g, 15, 11, 'G'); px(g, 16, 10, 'G'); px(g, 19, 11, 'G'); }
+  px(g, 15, 13, 'r'); px(g, 19, 13, 'r');
+}
+function propEraser(g, f) {
+  rect(g, 15, 10, 19, 12, 'r'); rect(g, 15, 10, 17, 12, 'W');
+  if (f % 2) px(g, 20, 12, 'G');
+}
+function propTag(g) {
+  rect(g, 15, 8, 19, 12, 'y'); px(g, 19, 7, 'y'); px(g, 20, 8, 'y'); px(g, 16, 9, 'k');
+}
+function propLadder(g) {
+  px(g, 15, 6, 'm'); px(g, 15, 8, 'm'); px(g, 15, 10, 'm'); px(g, 15, 12, 'm');
+  px(g, 19, 6, 'm'); px(g, 19, 8, 'm'); px(g, 19, 10, 'm'); px(g, 19, 12, 'm');
+  rect(g, 15, 7, 19, 7, 'm'); rect(g, 15, 9, 19, 9, 'm'); rect(g, 15, 11, 19, 11, 'm');
+}
+function propWeights(g, f) {
+  var dy = f % 2;
+  rect(g, 14, 5 + dy, 20, 5 + dy, 'G'); rect(g, 13, 4 + dy, 14, 6 + dy, 'k'); rect(g, 20, 4 + dy, 21, 6 + dy, 'k');
+}
+function propInbox(g, f) {
+  rect(g, 13, 10, 21, 13, 'm'); rect(g, 14, 10, 20, 11, 'k');
+  if (f % 2) rect(g, 15, 7, 19, 9, 'W'); else rect(g, 15, 8, 19, 10, 'W');
+}
+function propEasel(g, f) { // presentation board
+  rect(g, 13, 5, 21, 11, 'W'); px(g, 15, 8, 'v'); px(g, 17, 7, 'b'); px(g, 19, 9, 'y');
+  px(g, 14, 13, 'm'); px(g, 20, 13, 'm'); px(g, 17, 12, 'm');
+  if (f % 2) px(g, 18, 8, 'r');
+}
+function propWhiteboard(g, f) {
+  rect(g, 13, 6, 21, 11, 'W'); rect(g, 13, 6, 21, 7, 'G');
+  px(g, 15, 9, 'b'); px(g, 16, 9, 'b'); if (f % 2) { px(g, 18, 9, 'r'); px(g, 19, 9, 'r'); }
+}
+function propStamp(g, f) {
+  var dy = f % 2;
+  rect(g, 16, 7 + dy, 18, 8 + dy, 'm'); rect(g, 15, 9 + dy, 19, 10 + dy, 'r');
+  if (f % 2) { px(g, 16, 12, 'r'); px(g, 17, 12, 'r'); px(g, 18, 12, 'r'); }
+}
+
+/* ---- floating symbols & emotion overlays ---- */
+function symQuestion(g, f) {
+  px(g, 17, 2, 'W'); px(g, 18, 2, 'W'); px(g, 19, 3, 'W'); px(g, 18, 4, 'W');
+  if (f % 2) px(g, 18, 6, 'W'); else px(g, 18, 6, 'y');
+}
+function symExclaim(g, f) {
+  rect(g, 17, 1, 18, 4, f % 2 ? 'r' : 'y'); px(g, 17, 6, f % 2 ? 'r' : 'y'); px(g, 18, 6, f % 2 ? 'r' : 'y');
+}
+function symHeart(g, f) {
+  var s = f % 2;
+  px(g, 15, 3, 'r'); px(g, 16, 2, 'r'); px(g, 17, 3, 'r'); px(g, 16, 4, 'r');
+  if (s) { px(g, 19, 1, 'r'); px(g, 20, 2, 'r'); }
+}
+function symCheck(g) {
+  px(g, 15, 4, 'v'); px(g, 16, 5, 'v'); px(g, 17, 6, 'v'); px(g, 18, 5, 'v'); px(g, 19, 4, 'v'); px(g, 20, 3, 'v');
+}
+function symCross(g) {
+  px(g, 15, 2, 'r'); px(g, 16, 3, 'r'); px(g, 17, 4, 'r'); px(g, 18, 5, 'r'); px(g, 19, 6, 'r');
+  px(g, 19, 2, 'r'); px(g, 18, 3, 'r'); px(g, 16, 5, 'r'); px(g, 15, 6, 'r');
+}
+function symZzz(g, f) {
+  if (f % 2) { px(g, 13, 2, 'W'); px(g, 14, 1, 'W'); } else { px(g, 14, 3, 'W'); px(g, 15, 0, 'W'); }
+}
+function symBubble(g, f) { // speech bubble ...
+  rect(g, 14, 0, 20, 4, 'W'); px(g, 14, 5, 'W');
+  px(g, 15, 2, 'k'); px(g, 17, 2, 'k');
+  if (f % 2) px(g, 19, 2, 'k');
+}
+function symThought(g, f) {
+  px(g, 16, 2, 'W'); px(g, 17, 1, 'W'); px(g, 18, 1, 'W');
+  if (f % 2) { px(g, 20, 0, 'W'); px(g, 21, -1, 'W'); }
+}
+function symSweat(g) { px(g, 14, 2, 'i'); px(g, 14, 3, 'i'); }
+function symTear(g) { px(g, 4, 7, 'i'); px(g, 4, 8, 'i'); }
+function symSparkle(g, f) { if (f % 2) { px(g, 2, 0, 'y'); px(g, 14, 1, 'y'); } else { px(g, 1, 1, 'y'); px(g, 13, 0, 'y'); } }
+function symAngry(g, f) { px(g, 3, 2, 'r'); px(g, 4, 1, 'r'); px(g, 5, 2, 'r'); px(g, 4, 3, 'r'); }
+function symMusic(g, f) { propMusicNote(g, f); }
+function symSteam(g, f) { if (f % 2) { px(g, 1, 5, 'W'); px(g, 2, 4, 'W'); } else { px(g, 2, 5, 'W'); px(g, 1, 4, 'W'); } }
+function symzzzBig(g, f) { // bigger sleep z's
+  px(g, 15, 1, 'b'); px(g, 16, 1, 'b'); px(g, 16, 2, 'b'); px(g, 15, 3, 'b'); px(g, 16, 3, 'b');
+  if (f % 2) { px(g, 18, -1, 'b'); px(g, 19, -1, 'b'); px(g, 19, 0, 'b'); px(g, 18, 1, 'b'); px(g, 19, 1, 'b'); }
+}
+function symLoadingDots(g, f) {
+  var n = (f % 3) + 1;
+  if (n >= 1) px(g, 15, 2, 'W'); if (n >= 2) px(g, 17, 2, 'W'); if (n >= 3) px(g, 19, 2, 'W');
+}
+
+/* ---- composite helpers ---- */
+function magnifier(g, f, dx) { // standalone magnifier sweeping
+  dx = dx || 0;
+  var ox = 12 + dx + (f % 2);
+  rect(g, ox, 6, ox + 3, 9, 'W'); rect(g, ox + 1, 7, ox + 2, 8, 'i');
+  rect(g, ox, 10, ox + 1, 11, 'G');
+}
+
+/* ==========================================================================
+   POSES — every key: {ar: Egyptian-Arabic label, fr: frame count, p(g,f)}
+   Base creature never changes; only eyes/bob + props.
+   ========================================================================== */
+function winkR(g) { // right eye wink (call after body with open eyes, bob 0)
+  px(g, 10, 5, 'X'); px(g, 11, 5, 'X'); px(g, 10, 6, 'E'); px(g, 11, 6, 'E');
+}
+
+var POSES = {
+  /* ---------- core states ---------- */
+  idle:        { fr:4, p:function(g,f){ body(g,{bob:(f===1||f===2)?0:-1, eyes:f===2?'blink':'open'}); }},
+  thinking:    { fr:2, p:function(g,f){ body(g,{eyes:'up'}); symThought(g,f); }},
+  waiting:     { fr:2, p:function(g,f){ body(g,{eyes:f?'blink':'open'}); propHourglass(g,f); }},
+  loading:     { fr:2, p:function(g,f){ body(g,{}); propGear(g,f,17,10,'g'); symLoadingDots(g,f); }},
+  processing:  { fr:2, p:function(g,f){ body(g,{eyes:'up'}); propGears(g,f); }},
+  sleeping:    { fr:2, p:function(g,f){ body(g,{eyes:'sleep'}); hatNight(g); symZzz(g,f); }},
+  dreaming:    { fr:2, p:function(g,f){ body(g,{eyes:'sleep'}); hatNight(g); symThought(g,f); propStar(g,f); }},
+  coffee:      { fr:2, p:function(g,f){ body(g,{eyes:'happy'}); propMug(g,f); }},
+  snack:       { fr:2, p:function(g,f){ body(g,{eyes:'happy'}); propCookie(g,f); }},
+  chill:       { fr:2, p:function(g,f){ body(g,{eyes:'happy',bob:f?0:-1}); hatBeanie(g,'b'); }},
+  break_time:  { fr:2, p:function(g,f){ body(g,{eyes:'happy'}); hatCapB(g,'b'); propMug(g,f); }},
+  success:     { fr:2, p:function(g,f){ body(g,{bob:-1,eyes:'happy'}); symCheck(g); symSparkle(g,f); }},
+  celebrating: { fr:2, p:function(g,f){ body(g,{bob:f?-1:0,eyes:'happy'}); hatParty(g); px(g,1,1,f?'y':'r'); px(g,14,0,f?'r':'y'); px(g,0,3,f?'b':'y'); }},
+  hello:       { fr:2, p:function(g,f){ body(g,{bob:f?0:-1,eyes:'happy'}); symSparkle(g,f); }},
+  goodbye:     { fr:2, p:function(g,f){ body(g,{eyes:'happy'}); propPaperPlane(g,f); }},
+  love:        { fr:2, p:function(g,f){ body(g,{eyes:'happy'}); symHeart(g,f); }},
+  cool:        { fr:1, p:function(g,f){ body(g,{eyes:'open'}); glassesSun(g); }},
+  proud:       { fr:2, p:function(g,f){ body(g,{eyes:'happy',bob:f?0:-1}); propMedal(g); }},
+
+  /* ---------- errors & moods ---------- */
+  error:       { fr:2, p:function(g,f){ body(g,{eyes:'dizzy'}); symSweat(g); if(f) symCross(g); }},
+  warning:     { fr:2, p:function(g,f){ body(g,{eyes:'up'}); symExclaim(g,f); }},
+  critical:    { fr:2, p:function(g,f){ body(g,{eyes:'dizzy'}); hatSiren(g,f); }},
+  fire:        { fr:2, p:function(g,f){ body(g,{eyes:'dizzy'}); hatFire(g); symSweat(g); }},
+  confused:    { fr:2, p:function(g,f){ body(g,{eyes:f?'lookR':'lookL'}); symQuestion(g,f); }},
+  sad_fail:    { fr:1, p:function(g,f){ body(g,{eyes:'sad'}); symTear(g); }},
+  nervous:     { fr:2, p:function(g,f){ body(g,{eyes:f?'lookR':'lookL'}); symSweat(g); }},
+  angry:       { fr:2, p:function(g,f){ body(g,{eyes:f?'blink':'open'}); symAngry(g,f); }},
+
+  /* ---------- coding & building ---------- */
+  working:     { fr:2, p:function(g,f){ body(g,{}); propLaptop(g); }},
+  coding:      { fr:2, p:function(g,f){ body(g,{}); propLaptop(g); propCodeBrackets(g,f); }},
+  typing:      { fr:2, p:function(g,f){ body(g,{}); propKeyboard(g,f); }},
+  terminal:    { fr:2, p:function(g,f){ body(g,{}); propTerminal(g,f); }},
+  code_review: { fr:2, p:function(g,f){ body(g,{}); hatSherlock(g); propCodeBrackets(g,f); }},
+  git:         { fr:1, p:function(g,f){ body(g,{}); propGit(g); }},
+  building:    { fr:2, p:function(g,f){ body(g,{bob:f?0:-1}); hatHard(g); propBricks(g); }},
+  compiling:   { fr:2, p:function(g,f){ body(g,{}); hatChef(g); propPan(g,f); }},
+  deploying:   { fr:2, p:function(g,f){ body(g,{eyes:'happy'}); propRocket(g,f); }},
+  fixing:      { fr:2, p:function(g,f){ body(g,{}); hatSweatband(g,'W'); propWrench(g,f); }},
+  hammering:   { fr:2, p:function(g,f){ body(g,{}); propHammer(g,f); }},
+  screwing:    { fr:2, p:function(g,f){ body(g,{}); gogglesFore(g); propScrewdriver(g,f); }},
+  maintenance: { fr:2, p:function(g,f){ body(g,{}); hatCapF(g,'o'); propToolbox(g); }},
+  duct_tape:   { fr:1, p:function(g,f){ body(g,{}); propDuctTape(g); symSweat(g); }},
+  patched:     { fr:1, p:function(g,f){ body(g,{eyes:'happy'}); propBandage(g); }},
+  debugging:   { fr:2, p:function(g,f){ body(g,{}); magnifier(g,f,-3); propBug(g,f); }},
+  bug_spray:   { fr:2, p:function(g,f){ body(g,{}); propSpray(g,f); propBug(g,f); }},
+  bug_net:     { fr:2, p:function(g,f){ body(g,{bob:f?0:-1}); propNet(g,f); }},
+  bug_fixed:   { fr:1, p:function(g,f){ body(g,{eyes:'happy'}); propBugDead(g); symCheck(g); }},
+  testing:     { fr:2, p:function(g,f){ body(g,{}); propTube(g,f); }},
+  experiment:  { fr:2, p:function(g,f){ body(g,{}); gogglesFore(g); propFlask(g,f); }},
+  inspecting:  { fr:1, p:function(g,f){ body(g,{eyes:'lookR'}); propMicroscope(g); }},
+  diagnostics: { fr:2, p:function(g,f){ body(g,{bob:f?0:-1}); propSteth(g); }},
+  magic:       { fr:2, p:function(g,f){ body(g,{}); hatWizard(g); propWand(g,f); }},
+  idea:        { fr:2, p:function(g,f){ body(g,{eyes:'up'}); propBulb(g,f); }},
+  strategy:    { fr:1, p:function(g,f){ body(g,{eyes:'up'}); propChess(g); }},
+  puzzle:      { fr:1, p:function(g,f){ body(g,{}); propPuzzle(g); }},
+  predict:     { fr:2, p:function(g,f){ body(g,{eyes:'up'}); propCrystal(g,f); }},
+  random:      { fr:2, p:function(g,f){ body(g,{}); propDice(g,f); }},
+
+  /* ---------- files, docs & data ---------- */
+  reading:     { fr:2, p:function(g,f){ body(g,{bob:f?0:-1}); glassesNerd(g); propBook(g); }},
+  docs:        { fr:2, p:function(g,f){ body(g,{}); propScroll(g,f); propPencil(g,f); }},
+  planning:    { fr:2, p:function(g,f){ body(g,{eyes:'up'}); propPapers(g,f); propPencil(g,f); }},
+  studying:    { fr:1, p:function(g,f){ body(g,{}); glassesNerd(g); propBookStack(g); }},
+  learned:     { fr:2, p:function(g,f){ body(g,{eyes:'happy',bob:f?0:-1}); hatGrad(g); }},
+  math:        { fr:2, p:function(g,f){ body(g,{}); propCalculator(g,f); }},
+  analytics:   { fr:2, p:function(g,f){ body(g,{}); propChartBoard(g,f); }},
+  files:       { fr:2, p:function(g,f){ body(g,{}); propFolder(g,f%2===1); }},
+  folder_open: { fr:1, p:function(g,f){ body(g,{eyes:'lookR'}); propFolder(g,true); }},
+  search_files:{ fr:2, p:function(g,f){ body(g,{eyes:'lookR'}); propFolder(g,true); magnifier(g,f,-3); }},
+  cleanup:     { fr:2, p:function(g,f){ body(g,{bob:f?0:-1}); propBroom(g,f); }},
+  deep_clean:  { fr:2, p:function(g,f){ body(g,{}); hatBandana(g,'b'); propBucket(g,f); }},
+  spraying:    { fr:2, p:function(g,f){ body(g,{}); propSpray(g,f); }},
+  trash:       { fr:1, p:function(g,f){ body(g,{}); propBin(g); }},
+  recycle:     { fr:2, p:function(g,f){ body(g,{eyes:'happy'}); propBin(g); propSync(g,f); }},
+  saving:      { fr:1, p:function(g,f){ body(g,{}); propFloppy(g); }},
+  backup:      { fr:2, p:function(g,f){ body(g,{}); propSafe(g); propSync(g,f); }},
+  restore:     { fr:2, p:function(g,f){ body(g,{}); propInbox(g,f); }},
+  install:     { fr:2, p:function(g,f){ body(g,{bob:f?0:-1}); hatHard(g); propBox(g,f); }},
+  update:      { fr:2, p:function(g,f){ body(g,{}); propBox(g,f); propSync(g,f); }},
+  update_ready:{ fr:2, p:function(g,f){ body(g,{eyes:'happy'}); propGift(g); symSparkle(g,f); }},
+  archive:     { fr:2, p:function(g,f){ body(g,{}); propBox(g,f); propArrowDown(g,f); }},
+  unzip:       { fr:2, p:function(g,f){ body(g,{}); propBox(g,f); propArrowUp(g,f); }},
+  moving:      { fr:1, p:function(g,f){ body(g,{}); propSuitcase(g); }},
+  migrating:   { fr:1, p:function(g,f){ body(g,{eyes:'happy'}); propBackpack(g); }},
+  renaming:    { fr:2, p:function(g,f){ body(g,{}); propTag(g); propPencil(g,f); }},
+  printing:    { fr:2, p:function(g,f){ body(g,{}); propPrinter(g,f); }},
+  copying:     { fr:2, p:function(g,f){ body(g,{eyes:'happy'}); propPapers(g,f); }},
+  cutting:     { fr:2, p:function(g,f){ body(g,{}); propScissors(g,f); }},
+  undo:        { fr:2, p:function(g,f){ body(g,{}); propEraser(g,f); }},
+  writing:     { fr:2, p:function(g,f){ body(g,{}); propPencil(g,f); propPapers(g,f); }},
+  notes:       { fr:2, p:function(g,f){ body(g,{eyes:'happy'}); propPapers(g,f); }},
+  todo:        { fr:2, p:function(g,f){ body(g,{}); propChecklist(g,f); }},
+  todo_done:   { fr:1, p:function(g,f){ body(g,{eyes:'happy'}); propClipboard(g); symCheck(g); }},
+  stamping:    { fr:2, p:function(g,f){ body(g,{bob:f?0:-1}); propStamp(g,f); }},
+
+  /* ---------- search & web ---------- */
+  searching:   { fr:2, p:function(g,f){ body(g,{}); hatSherlock(g); magnifier(g,f,0); }},
+  deep_search: { fr:2, p:function(g,f){ body(g,{}); hatMiner(g); magnifier(g,f,0); }},
+  web_search:  { fr:2, p:function(g,f){ body(g,{}); propGlobe(g,f); magnifier(g,f,-3); }},
+  browsing:    { fr:2, p:function(g,f){ body(g,{}); propGlobe(g,f); }},
+  fetching:    { fr:2, p:function(g,f){ body(g,{bob:f?0:-1}); propMagnet(g,f); }},
+  fishing:     { fr:2, p:function(g,f){ body(g,{eyes:'lookR'}); propFishing(g,f); }},
+  downloading: { fr:2, p:function(g,f){ body(g,{}); propArrowDown(g,f); }},
+  uploading:   { fr:2, p:function(g,f){ body(g,{}); propArrowUp(g,f); }},
+  syncing:     { fr:2, p:function(g,f){ body(g,{}); propSync(g,f); }},
+
+  /* ---------- network & infra ---------- */
+  network:     { fr:2, p:function(g,f){ body(g,{}); propCable(g,f); }},
+  wifi:        { fr:2, p:function(g,f){ body(g,{eyes:'happy'}); propAntenna(g,f); }},
+  satellite:   { fr:2, p:function(g,f){ body(g,{}); propDish(g,f); }},
+  radar:       { fr:2, p:function(g,f){ body(g,{}); propRadar(g,f); }},
+  api:         { fr:2, p:function(g,f){ body(g,{eyes:'happy'}); propPlug(g,true); }},
+  disconnected:{ fr:1, p:function(g,f){ body(g,{eyes:'sad'}); propPlug(g,false); }},
+  server:      { fr:2, p:function(g,f){ body(g,{}); propServer(g,f); }},
+  database:    { fr:2, p:function(g,f){ body(g,{}); propDB(g); symLoadingDots(g,f); }},
+  cloud:       { fr:2, p:function(g,f){ body(g,{eyes:'happy'}); propCloud(g,f); }},
+
+  /* ---------- security ---------- */
+  security:    { fr:2, p:function(g,f){ body(g,{bob:f?0:-1}); propShield(g,'b'); }},
+  secured:     { fr:1, p:function(g,f){ body(g,{eyes:'happy'}); propShieldCheck(g); }},
+  auth:        { fr:2, p:function(g,f){ body(g,{}); propKey(g,f); }},
+  locked:      { fr:1, p:function(g,f){ body(g,{eyes:'blink'}); propLock(g,true); }},
+  unlocking:   { fr:1, p:function(g,f){ body(g,{eyes:'happy'}); propLock(g,false); }},
+  vault:       { fr:1, p:function(g,f){ body(g,{eyes:'lookR'}); propSafe(g); }},
+  firewall:    { fr:1, p:function(g,f){ body(g,{}); hatHard(g); propBricks(g); }},
+  antivirus:   { fr:2, p:function(g,f){ body(g,{}); propShieldBug(g); symLoadingDots(g,f); }},
+  vpn:         { fr:1, p:function(g,f){ body(g,{eyes:'happy'}); maskIncog(g); propKey(g,0); }},
+  incognito:   { fr:1, p:function(g,f){ body(g,{}); hatHood(g); }},
+  scanning:    { fr:2, p:function(g,f){ body(g,{eyes:'lookR'}); magnifier(g,f,-3); symLoadingDots(g,f); }},
+  permissions: { fr:2, p:function(g,f){ body(g,{eyes:'up'}); propKey(g,f); symQuestion(g,f); }},
+  asking:      { fr:2, p:function(g,f){ body(g,{eyes:'up'}); symBubble(g,f); symQuestion(g,f); }},
+  approved:    { fr:1, p:function(g,f){ body(g,{eyes:'happy'}); propKey(g,0); symCheck(g); }},
+
+  /* ---------- senses, vision & device control ---------- */
+  vision:      { fr:1, p:function(g,f){ body(g,{}); propBinoculars(g); }},
+  screenshot:  { fr:2, p:function(g,f){ body(g,{}); propCamera(g,f); }},
+  recording:   { fr:2, p:function(g,f){ body(g,{}); propCamera(g,0); px(g,15,7,f?'r':'o'); }},
+  monitoring:  { fr:2, p:function(g,f){ body(g,{eyes:'lookR'}); propTelescope(g,f); }},
+  mouse_control:{ fr:2, p:function(g,f){ body(g,{}); propMouse(g); propCursor(g,f); }},
+  keyboard_control:{ fr:2, p:function(g,f){ body(g,{}); propKeyboard(g,f); propCursor(g,f); }},
+  gamepad:     { fr:2, p:function(g,f){ body(g,{eyes:'happy'}); propGamepad(g); }},
+  joystick:    { fr:2, p:function(g,f){ body(g,{}); propJoystick(g,f); }},
+  remote:      { fr:2, p:function(g,f){ body(g,{}); propRemote(g,f); }},
+  focus:       { fr:2, p:function(g,f){ body(g,{eyes:'up'}); hatSweatband(g,'W'); propCrosshair(g,f); }},
+  target:      { fr:2, p:function(g,f){ body(g,{}); propCrosshair(g,f); }},
+  bullseye:    { fr:1, p:function(g,f){ body(g,{eyes:'happy'}); propDart(g); }},
+
+  /* ---------- communication ---------- */
+  listening:   { fr:2, p:function(g,f){ body(g,{eyes:'happy'}); propMic(g,f); }},
+  speaking:    { fr:2, p:function(g,f){ body(g,{eyes:'happy'}); symBubble(g,f); propSpeaker(g,f); }},
+  voice_note:  { fr:2, p:function(g,f){ body(g,{}); propMic(g,f); propMusicNote(g,f); }},
+  support:     { fr:1, p:function(g,f){ body(g,{eyes:'happy'}); hatHeadsetMic(g); }},
+  meeting:     { fr:1, p:function(g,f){ body(g,{}); hatHeadsetMic(g); propPapers(g,0); }},
+  email:       { fr:2, p:function(g,f){ body(g,{}); propEnvelope(g,f); }},
+  sending:     { fr:2, p:function(g,f){ body(g,{}); propPaperPlane(g,f); }},
+  chatting:    { fr:2, p:function(g,f){ body(g,{eyes:'happy'}); symBubble(g,f); px(g,1,8,f?'W':'g'); px(g,2,9,f?'W':'g'); }},
+  announcing:  { fr:2, p:function(g,f){ body(g,{eyes:'happy'}); propMegaphone(g,f); }},
+  notification:{ fr:2, p:function(g,f){ body(g,{}); propBell(g,f); }},
+  reminder:    { fr:2, p:function(g,f){ body(g,{}); propAlarm(g,f); }},
+  calendar:    { fr:2, p:function(g,f){ body(g,{}); propCalendar(g,f); }},
+  timer:       { fr:2, p:function(g,f){ body(g,{}); propStopwatch(g,f); }},
+  phone:       { fr:2, p:function(g,f){ body(g,{eyes:'happy'}); propPhone(g,f); }},
+  tablet:      { fr:1, p:function(g,f){ body(g,{}); propTablet(g); }},
+
+  /* ---------- media & creative ---------- */
+  design:      { fr:2, p:function(g,f){ body(g,{}); hatBeret(g); propPalette(g); }},
+  image_work:  { fr:2, p:function(g,f){ body(g,{}); propPicture(g,f); }},
+  video_work:  { fr:2, p:function(g,f){ body(g,{}); propClapper(g,f); }},
+  audio_work:  { fr:2, p:function(g,f){ body(g,{}); hatHeadphones(g); propSpeaker(g,f); }},
+  music:       { fr:2, p:function(g,f){ body(g,{eyes:'happy',bob:f?0:-1}); hatHeadphones(g); propMusicNote(g,f); }},
+  presenting:  { fr:2, p:function(g,f){ body(g,{}); propEasel(g,f); }},
+  teaching:    { fr:2, p:function(g,f){ body(g,{}); propWhiteboard(g,f); propPencil(g,f); }},
+  painting:    { fr:2, p:function(g,f){ body(g,{}); hatBeret(g); propBrush(g,f); }},
+
+  /* ---------- system & performance ---------- */
+  settings:    { fr:2, p:function(g,f){ body(g,{}); propGear(g,f,17,10,'g'); }},
+  cpu:         { fr:2, p:function(g,f){ body(g,{}); propChip(g,true); }},
+  memory:      { fr:1, p:function(g,f){ body(g,{}); propChip(g,false); }},
+  disk:        { fr:2, p:function(g,f){ body(g,{}); propHDD(g,f); }},
+  usb:         { fr:1, p:function(g,f){ body(g,{}); propUSB(g); }},
+  battery_low: { fr:2, p:function(g,f){ body(g,{eyes:'sad'}); propBattery(g,'low',f); }},
+  charging:    { fr:2, p:function(g,f){ body(g,{eyes:'happy'}); propBattery(g,'charging',f); }},
+  hot:         { fr:2, p:function(g,f){ body(g,{}); propThermo(g,true); symSweat(g); }},
+  frozen:      { fr:2, p:function(g,f){ body(g,{eyes:'dizzy'}); propSnowflake(g,f); }},
+  cooling:     { fr:2, p:function(g,f){ body(g,{eyes:'happy'}); propFan(g,f); }},
+  fast:        { fr:2, p:function(g,f){ body(g,{eyes:'happy',bob:-1}); propBolt(g,f); }},
+  slow:        { fr:2, p:function(g,f){ body(g,{}); propTurtle(g,f); }},
+  very_slow:   { fr:2, p:function(g,f){ body(g,{eyes:'sleep'}); propSnail(g,f); }},
+  performance: { fr:2, p:function(g,f){ body(g,{}); propGauge(g,f); }},
+  warmup:      { fr:2, p:function(g,f){ body(g,{bob:f?0:-1}); hatSweatband(g,'y'); }},
+  heavy:       { fr:2, p:function(g,f){ body(g,{bob:f?0:-1}); propWeights(g,f); symSweat(g); }},
+
+  /* ---------- navigation, safety & milestones ---------- */
+  navigating:  { fr:1, p:function(g,f){ body(g,{}); propMap(g); }},
+  compass:     { fr:2, p:function(g,f){ body(g,{}); propCompass(g,f); }},
+  rollback:    { fr:2, p:function(g,f){ body(g,{eyes:'happy'}); propParachute(g,f); }},
+  stable:      { fr:1, p:function(g,f){ body(g,{}); propAnchor(g); }},
+  linking:     { fr:1, p:function(g,f){ body(g,{}); propChain(g,false); }},
+  unlinking:   { fr:1, p:function(g,f){ body(g,{}); propChain(g,true); }},
+  help:        { fr:1, p:function(g,f){ body(g,{eyes:'up'}); propLifebuoy(g); }},
+  first_aid:   { fr:1, p:function(g,f){ body(g,{}); propFirstAid(g); }},
+  under_construction:{ fr:1, p:function(g,f){ body(g,{}); hatHard(g); propCone(g); }},
+  blocked:     { fr:1, p:function(g,f){ body(g,{}); hatCapF(g,'o'); propBarrier(g); }},
+  umbrella:    { fr:2, p:function(g,f){ body(g,{eyes:'happy'}); propUmbrella(g,f); }},
+  trophy:      { fr:2, p:function(g,f){ body(g,{eyes:'happy',bob:f?0:-1}); propTrophy(g,f); }},
+  medal:       { fr:1, p:function(g,f){ body(g,{eyes:'happy'}); propMedal(g); }},
+  crown:       { fr:2, p:function(g,f){ body(g,{eyes:'star'}); hatCrown(g); }},
+  milestone:   { fr:2, p:function(g,f){ body(g,{eyes:'happy'}); propFlag(g,f); }},
+  gaming:      { fr:2, p:function(g,f){ body(g,{eyes:'happy'}); hatCapB(g,'r'); propGamepad(g); }}
+};
+
+/* ==========================================================================
+   ACTION_MAP — machine-readable mapping from app action type to pose key(s).
+   First entry = primary pose; the rest are alternates the host may rotate.
+   Unknown action types fall back through ACTION_ALIASES then to 'working'.
+   ========================================================================== */
+var ACTION_MAP = {
+  idle:['idle'], waiting:['waiting','idle'], loading:['loading','processing'],
+  processing:['processing','loading'], thinking:['thinking','strategy'],
+  planning:['planning','strategy','thinking'],
+  coding:['coding','working','typing'], working:['working','coding'],
+  writing_code:['typing','coding'], terminal:['terminal','coding'], shell:['terminal'],
+  command:['terminal'], code_review:['code_review','searching'],
+  git:['git'], build:['building','compiling'], building:['building'],
+  compiling:['compiling','building'], deploy:['deploying'], deploying:['deploying'],
+  shipping:['deploying'], install:['install'], installing:['install'],
+  update:['update'], updating:['update'], update_available:['update_ready'],
+  fixing:['fixing','hammering'], repairing:['fixing','hammering','screwing'],
+  maintenance:['maintenance','blocked'], hotfix:['duct_tape','fixing'],
+  patch:['patched','duct_tape'], debugging:['debugging','bug_net'],
+  bug:['debugging','bug_spray','bug_net'], bug_fixed:['bug_fixed','success'],
+  testing:['testing','experiment'], experiment:['experiment','testing'],
+  inspecting:['inspecting','scanning'], diagnostics:['diagnostics','inspecting'],
+  reading:['reading','studying'], docs:['docs','writing'], documentation:['docs'],
+  learning:['studying','reading'], learned:['learned','success'],
+  math:['math'], calculating:['math'], analytics:['analytics','math'],
+  charts:['analytics'], stats:['analytics'],
+  files:['files','folder_open'], file_manager:['files'],
+  searching_files:['search_files','searching'], cleanup:['cleanup','spraying'],
+  deep_clean:['deep_clean','cleanup'], deleting:['trash'], trash:['trash'],
+  recycle:['recycle'], saving:['saving'], save:['saving'],
+  backup:['backup'], restore:['restore','rollback'],
+  archive:['archive'], unzip:['unzip','archive'], compress:['archive'],
+  moving:['moving','migrating'], migrating:['migrating','moving'],
+  renaming:['renaming'], printing:['printing'], copying:['copying'], copy:['copying'],
+  cutting:['cutting'], cut:['cutting'], undo:['undo'], pasting:['copying'],
+  notes:['notes','writing'], todo:['todo'], checklist:['todo'],
+  todo_done:['todo_done','success'], stamping:['stamping'],
+  searching:['searching','deep_search'], search:['searching'],
+  deep_search:['deep_search','searching'], web:['browsing','web_search'],
+  browsing:['browsing'], web_search:['web_search','searching'],
+  fetching:['fetching','downloading'], fishing:['fishing','fetching'],
+  downloading:['downloading'], download:['downloading'],
+  uploading:['uploading'], upload:['uploading'], syncing:['syncing'], sync:['syncing'],
+  network:['network','wifi'], wifi:['wifi'], satellite:['satellite'],
+  radar:['radar','monitoring'], api:['api'], connecting:['api','linking'],
+  disconnected:['disconnected','error'], offline:['disconnected'],
+  server:['server'], database:['database'], db:['database'], cloud:['cloud'],
+  security:['security','firewall'], secured:['secured','success'],
+  auth:['auth','permissions'], login:['auth'], locked:['locked'],
+  unlocking:['unlocking'], unlock:['unlocking'], vault:['vault','security'],
+  firewall:['firewall','security'], antivirus:['antivirus','scanning'],
+  vpn:['vpn','incognito'], incognito:['incognito','vpn'],
+  scanning:['scanning','inspecting'], permissions:['permissions','asking'],
+  asking:['asking','permissions'], approval_needed:['permissions','asking'],
+  approved:['approved','success'],
+  vision:['vision','screenshot'], screenshot:['screenshot','vision'],
+  recording:['recording','screenshot'], screen_record:['recording'],
+  monitoring:['monitoring','radar'], watching:['monitoring'],
+  mouse:['mouse_control'], mouse_control:['mouse_control'],
+  keyboard:['keyboard_control'], keyboard_control:['keyboard_control','typing'],
+  gamepad:['gamepad','gaming'], joystick:['joystick'], remote:['remote'],
+  remote_control:['remote'], focus:['focus'], targeting:['target','focus'],
+  listening:['listening'], hearing:['listening'], speaking:['speaking'],
+  voice:['voice_note','speaking'], voice_note:['voice_note'],
+  support:['support'], meeting:['meeting'], email:['email','sending'],
+  mail:['email'], sending:['sending'], send:['sending'],
+  chatting:['chatting'], chat:['chatting'], announcing:['announcing'],
+  notification:['notification','reminder'], reminder:['reminder','notification'],
+  calendar:['calendar'], schedule:['calendar'], timer:['timer','waiting'],
+  alarm:['reminder'], phone:['phone'], tablet:['tablet'],
+  design:['design','painting'], image:['image_work','design'],
+  video:['video_work'], editing:['video_work'], audio:['audio_work'],
+  music:['music'], presenting:['presenting'], teaching:['teaching'],
+  painting:['painting','design'], drawing:['painting'],
+  settings:['settings'], preferences:['settings'], cpu:['cpu','performance'],
+  memory:['memory'], ram:['memory'], disk:['disk'], storage:['disk'],
+  usb:['usb'], battery_low:['battery_low','warning'], charging:['charging'],
+  hot:['hot','warning'], overheating:['hot','fire'], frozen:['frozen','error'],
+  hung:['frozen'], cooling:['cooling'], fast:['fast'], slow:['slow'],
+  very_slow:['very_slow','slow'], performance:['performance','cpu'],
+  warmup:['warmup'], heavy_task:['heavy','warmup'],
+  navigating:['navigating','compass'], navigation:['navigating'],
+  compass:['compass','navigating'], rollback:['rollback','restore'],
+  stable:['stable'], linking:['linking'], unlinking:['unlinking'],
+  help:['help'], first_aid:['first_aid','help'],
+  under_construction:['under_construction'], blocked:['blocked','under_construction'],
+  protection:['umbrella','security'],
+  success:['success','celebrating'], celebrating:['celebrating','success'],
+  trophy:['trophy','success'], medal:['medal','proud'], milestone:['milestone','success'],
+  sleeping:['sleeping'], sleep:['sleeping'], dreaming:['dreaming','sleeping'],
+  coffee:['coffee','break_time'], break:['break_time','coffee'], snack:['snack'],
+  chill:['chill','music'], gaming:['gaming','gamepad'],
+  hello:['hello'], goodbye:['goodbye'], love:['love'], thanks:['love','hello'],
+  error:['error','confused'], warning:['warning'], critical:['critical','fire'],
+  fire:['fire','critical'], confused:['confused'], sad:['sad_fail'],
+  nervous:['nervous'], angry:['angry'], magic:['magic'], idea:['idea'],
+  strategy:['strategy','thinking'], puzzle:['puzzle'], predict:['predict'],
+  random:['random'], cool:['cool'], proud:['proud']
+};
+
+/* ==========================================================================
+   Public API
+   ========================================================================== */
+function paint(grid, key, frame) {
+  var pose = POSES[key] || POSES.working;
+  pose.p(grid, frame % pose.fr);
+}
+function draw(canvas, key, frame, scale) {
+  scale = scale || 2;
+  var ctx = canvas.getContext('2d');
+  canvas.width = W * scale; canvas.height = H * scale;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  var grid = blank();
+  paint(grid, key, frame);
+  for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) {
+    var c = grid[y][x]; if (!c) continue;
+    ctx.fillStyle = PAL[c] || c;
+    ctx.fillRect(x * scale, y * scale, scale, scale);
+  }
+}
+function forAction(action) {
+  if (!action) return ['idle'];
+  var k = String(action).toLowerCase().replace(/[\s\-]+/g, '_');
+  return ACTION_MAP[k] || ['working'];
+}
+function poseFor(action, i) {
+  var list = forAction(action);
+  return list[(i || 0) % list.length];
+}
+/* Self-animating controller. host app calls mount once per mascot canvas. */
+function mount(canvas, actionOrPose, opts) {
+  opts = opts || {};
+  var scale = opts.scale || 2;
+  var fps = opts.fps || 3;
+  var frame = 0, timer = null, current = actionOrPose || 'idle';
+  function key() { return POSES[current] ? current : poseFor(current); }
+  function step() { draw(canvas, key(), frame++, scale); }
+  function start() { if (!timer) timer = setInterval(step, 1000 / fps); }
+  function stop() { if (timer) { clearInterval(timer); timer = null; } }
+  step(); start();
+  return {
+    setAction: function (a) { current = a; frame = 0; step(); },
+    setPose: function (p) { current = p; frame = 0; step(); },
+    stop: stop, start: start
+  };
+}
+
+return {
+  W: W, H: H, PAL: PAL,
+  POSES: POSES, ACTION_MAP: ACTION_MAP,
+  keys: function () { return Object.keys(POSES); },
+  paint: paint, draw: draw, mount: mount,
+  forAction: forAction, poseFor: poseFor
+};
+});
+</script>
+<script>
+(function(){
+  var c=document.getElementById('mas');
+  if(c && window.S7SMascot){ S7SMascot.mount(c,'hello',{scale:9,fps:3}); }
+})();
+</script>
+</body>
+</html>
