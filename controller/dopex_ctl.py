@@ -7,6 +7,9 @@ Keys live in ~/.dopex/ (mode 600). Never share that folder.
   dopex_ctl.py list                           paired PCs
   dopex_ctl.py info  <pc>                     state / online
   dopex_ctl.py run   <pc> "<powershell>" [--timeout 60]
+  dopex_ctl.py ping  <pc>                     one heartbeat: refresh the PC's "assistant connected"
+  dopex_ctl.py watch <pc> [--every 45]        keep pinging; the PC goes "not reachable" after 2 min
+                                              of silence, so ping while an assistant is working
 """
 import sys, os, json, time, base64, hashlib, secrets, urllib.request, urllib.error, datetime, argparse
 from cryptography.hazmat.primitives.asymmetric import ed25519, x25519
@@ -92,20 +95,47 @@ def cmd_run(a):
     cid = rpc("dx_ctrl_submit", {"p_machine": mid, "p_ctoken": v["ctoken"], "p_ts": ts, "p_nonce": nonce,
                                   "p_timeout": tms, "p_sig": sig, "p_cmd_enc": enc})["id"]
     end = time.time() + a.timeout + 60
+    waits = (0.1, 0.2, 0.35, 0.6, 0.9)  # escalating backoff: catch a fast result in ~0.1s, then settle
+    polls = 0
     while time.time() < end:
         g = rpc("dx_ctrl_get", {"p_machine": mid, "p_ctoken": v["ctoken"], "p_cmd": cid})
+        polls += 1
         if g["status"] in ("done", "failed", "timeout", "killed") or (g.get("result_enc")):
             if g.get("result_enc"):
                 r = json.loads(opn(ek, "res", g["result_enc"]))
                 sys.stdout.write(r.get("stdout", "")); sys.stderr.write(r.get("stderr", ""))
                 print(f"\n[exit {r.get('code')} {r.get('outcome')}]"); return
             print("status", g["status"]); return
-        time.sleep(2)
+        time.sleep(waits[polls - 1] if polls <= len(waits) else 1.5)
     print("timed out waiting")
+
+def cmd_ping(a):
+    v = find(load(), a.pc)
+    print(json.dumps(rpc("dx_ctrl_ping", {"p_machine": v["machine_id"], "p_ctoken": v["ctoken"]})))
+
+def cmd_watch(a):
+    # The PC calls the assistant unreachable after 2 minutes of silence
+    # (assistantStaleAfter). Nothing is broken when it says that, but it looks
+    # broken, so an assistant that is sitting there should keep the beat.
+    v = find(load(), a.pc); mid, tok = v["machine_id"], v["ctoken"]
+    every = max(10, a.every)
+    end = time.time() + a.seconds if a.seconds else None
+    print(f"pinging {a.pc} every {every}s" + (f" for {a.seconds}s" if a.seconds else "") + " (Ctrl-C to stop)", flush=True)
+    while True:
+        stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%H:%M:%SZ")
+        try:
+            print(stamp, rpc("dx_ctrl_ping", {"p_machine": mid, "p_ctoken": tok}).get("state"), flush=True)
+        except SystemExit as e:
+            print(stamp, "error:", e, flush=True)
+        if end and time.time() >= end:
+            return
+        time.sleep(every)
 
 p = argparse.ArgumentParser(); s = p.add_subparsers(dest="c", required=True)
 x = s.add_parser("pair"); x.add_argument("code"); x.add_argument("--name"); x.set_defaults(f=cmd_pair)
 x = s.add_parser("list"); x.set_defaults(f=cmd_list)
 x = s.add_parser("info"); x.add_argument("pc"); x.set_defaults(f=cmd_info)
 x = s.add_parser("run"); x.add_argument("pc"); x.add_argument("command"); x.add_argument("--timeout", type=int, default=60); x.set_defaults(f=cmd_run)
+x = s.add_parser("ping"); x.add_argument("pc"); x.set_defaults(f=cmd_ping)
+x = s.add_parser("watch"); x.add_argument("pc"); x.add_argument("--every", type=int, default=45); x.add_argument("--seconds", type=int, default=0); x.set_defaults(f=cmd_watch)
 a = p.parse_args(); a.f(a)
