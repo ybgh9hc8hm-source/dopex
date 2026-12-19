@@ -6,12 +6,18 @@ Keys live in ~/.dopex/ (mode 600). Never share that folder.
   dopex_ctl.py pair  <CODE> [--name pcname]   pair with the code from the PC screen
   dopex_ctl.py list                           paired PCs
   dopex_ctl.py info  <pc>                     state / online
-  dopex_ctl.py run   <pc> "<powershell>" [--timeout 60]
+  dopex_ctl.py run   <pc> "<powershell>" [--timeout 60] [--file script.ps1] [--stats]
   dopex_ctl.py ping  <pc>                     one heartbeat: refresh the PC's "assistant connected"
   dopex_ctl.py watch <pc> [--every 45]        keep pinging; the PC goes "not reachable" after 2 min
                                               of silence, so ping while an assistant is working
+
+Speed notes: one TLS connection is reused for every call, the submit goes out at
+once, and the wait for the result is a single long poll that the relay answers the
+instant the PC reports back (older relays that do not long poll fall back to a
+tight 60 ms poll). One call can carry a whole script, so a task that needs several
+steps should be sent as one script rather than one call per step.
 """
-import sys, os, json, time, base64, hashlib, secrets, urllib.request, urllib.error, datetime, argparse
+import sys, os, json, time, base64, hashlib, secrets, urllib.request, urllib.error, datetime, argparse, http.client
 from cryptography.hazmat.primitives.asymmetric import ed25519, x25519
 from cryptography.hazmat.primitives import serialization, hashes
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
@@ -24,15 +30,45 @@ RAW = serialization.Encoding.Raw, serialization.PublicFormat.Raw
 RAWPRIV = serialization.Encoding.Raw, serialization.PrivateFormat.Raw, serialization.NoEncryption()
 
 def b64(b): return base64.b64encode(b).decode()
+
+_host = RELAY.split("://", 1)[-1].split("/")[0]
+_conn = None
+LONG_POLL = True  # set to False if the relay has no p_wait on dx_ctrl_get
+
+def _newconn():
+    global _conn
+    _conn = http.client.HTTPSConnection(_host, timeout=70)
+
 def rpc(fn, args):
-    req = urllib.request.Request(f"{RELAY}/rest/v1/rpc/{fn}", json.dumps(args).encode(),
-        {"apikey": ANON, "Authorization": "Bearer " + ANON, "Content-Type": "application/json"})
-    try:
-        return json.load(urllib.request.urlopen(req, timeout=30))
-    except urllib.error.HTTPError as e:
-        try: m = json.load(e).get("message")
-        except Exception: m = str(e.code)
+    """One PostgREST call on a kept-alive connection. A dead connection is retried once."""
+    global _conn
+    body = json.dumps(args).encode()
+    hdr = {"apikey": ANON, "Authorization": "Bearer " + ANON, "Content-Type": "application/json"}
+    for attempt in (1, 2):
+        if _conn is None:
+            _newconn()
+        try:
+            _conn.request("POST", "/rest/v1/rpc/" + fn, body, hdr)
+            resp = _conn.getresponse()
+            data = resp.read()
+            break
+        except (http.client.HTTPException, OSError):
+            try: _conn.close()
+            except Exception: pass
+            _conn = None
+            if attempt == 2:
+                raise
+    if resp.status >= 300:
+        try: m = json.loads(data).get("message")
+        except Exception: m = None
+        if not m:
+            m = "http %d %s" % (resp.status, data[:200].decode("utf-8", "replace"))
+        if "p_wait" in m or "Could not find the function" in m:
+            raise MissingLongPoll(m)
         sys.exit("relay error: " + str(m))
+    return json.loads(data) if data else None
+
+class MissingLongPoll(Exception): pass
 
 def hk(shared, info): return HKDF(hashes.SHA256(), 32, None, b"dopex-v1|" + info.encode()).derive(shared)
 def seal(pub_b64, info, plain):
@@ -84,30 +120,51 @@ def cmd_list(a):
     for k, v in load().items(): print(k, v["machine_id"])
 
 def cmd_run(a):
+    global LONG_POLL
+    t_start = time.time()
+    command = a.command
+    if a.file:
+        command = open(a.file, "r", encoding="utf-8-sig").read()
     v = find(load(), a.pc); mid = v["machine_id"]
     sk = ed25519.Ed25519PrivateKey.from_private_bytes(base64.b64decode(v["sign_priv"]))
     ek = x25519.X25519PrivateKey.from_private_bytes(base64.b64decode(v["enc_priv"]))
     ts = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     nonce = secrets.token_hex(16); tms = a.timeout * 1000
-    data = f"DX1\n{mid}\n{ts}\n{nonce}\n{tms}\n{hashlib.sha256(a.command.encode()).hexdigest()}".encode()
+    data = f"DX1\n{mid}\n{ts}\n{nonce}\n{tms}\n{hashlib.sha256(command.encode()).hexdigest()}".encode()
     sig = b64(sk.sign(data))
-    enc = seal(v["dev_enc_pub"], "cmd", json.dumps({"command": a.command}).encode())
+    enc = seal(v["dev_enc_pub"], "cmd", json.dumps({"command": command}).encode())
+    t0 = time.time()
     cid = rpc("dx_ctrl_submit", {"p_machine": mid, "p_ctoken": v["ctoken"], "p_ts": ts, "p_nonce": nonce,
                                   "p_timeout": tms, "p_sig": sig, "p_cmd_enc": enc})["id"]
+    t_submit = time.time() - t0
     end = time.time() + a.timeout + 60
-    waits = (0.1, 0.2, 0.35, 0.6, 0.9)  # escalating backoff: catch a fast result in ~0.1s, then settle
-    polls = 0
+    polls = 0; t_result = None; g = None
     while time.time() < end:
-        g = rpc("dx_ctrl_get", {"p_machine": mid, "p_ctoken": v["ctoken"], "p_cmd": cid})
         polls += 1
-        if g["status"] in ("done", "failed", "timeout", "killed") or (g.get("result_enc")):
-            if g.get("result_enc"):
-                r = json.loads(opn(ek, "res", g["result_enc"]))
-                sys.stdout.write(r.get("stdout", "")); sys.stderr.write(r.get("stderr", ""))
-                print(f"\n[exit {r.get('code')} {r.get('outcome')}]"); return
-            print("status", g["status"]); return
-        time.sleep(waits[polls - 1] if polls <= len(waits) else 1.5)
-    print("timed out waiting")
+        if LONG_POLL:
+            try:
+                g = rpc("dx_ctrl_get", {"p_machine": mid, "p_ctoken": v["ctoken"], "p_cmd": cid, "p_wait": 20})
+            except MissingLongPoll:
+                LONG_POLL = False
+                continue
+        else:
+            g = rpc("dx_ctrl_get", {"p_machine": mid, "p_ctoken": v["ctoken"], "p_cmd": cid})
+        if g.get("result_enc") or g["status"] in ("done", "failed", "timeout", "killed"):
+            t_result = time.time(); break
+        if not LONG_POLL:
+            time.sleep(0.06)
+    if g is None or t_result is None:
+        print("timed out waiting"); return
+    if g.get("result_enc"):
+        r = json.loads(opn(ek, "res", g["result_enc"]))
+        sys.stdout.write(r.get("stdout", "")); sys.stderr.write(r.get("stderr", ""))
+        print(f"\n[exit {r.get('code')} {r.get('outcome')}]")
+    else:
+        print("status", g["status"])
+    if a.stats:
+        print("[stats] submit=%.0fms wait=%.0fms total=%.0fms polls=%d long_poll=%s" % (
+            t_submit * 1000, (t_result - t0 - t_submit) * 1000, (time.time() - t_start) * 1000, polls, LONG_POLL),
+            file=sys.stderr)
 
 def cmd_ping(a):
     v = find(load(), a.pc)
@@ -135,7 +192,8 @@ p = argparse.ArgumentParser(); s = p.add_subparsers(dest="c", required=True)
 x = s.add_parser("pair"); x.add_argument("code"); x.add_argument("--name"); x.set_defaults(f=cmd_pair)
 x = s.add_parser("list"); x.set_defaults(f=cmd_list)
 x = s.add_parser("info"); x.add_argument("pc"); x.set_defaults(f=cmd_info)
-x = s.add_parser("run"); x.add_argument("pc"); x.add_argument("command"); x.add_argument("--timeout", type=int, default=60); x.set_defaults(f=cmd_run)
+x = s.add_parser("run"); x.add_argument("pc"); x.add_argument("command", nargs="?", default=""); x.add_argument("--file")
+x.add_argument("--timeout", type=int, default=60); x.add_argument("--stats", action="store_true"); x.set_defaults(f=cmd_run)
 x = s.add_parser("ping"); x.add_argument("pc"); x.set_defaults(f=cmd_ping)
 x = s.add_parser("watch"); x.add_argument("pc"); x.add_argument("--every", type=int, default=45); x.add_argument("--seconds", type=int, default=0); x.set_defaults(f=cmd_watch)
 a = p.parse_args(); a.f(a)
