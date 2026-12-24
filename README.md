@@ -75,7 +75,7 @@ Example: `dopex_ctl.py run my-laptop "@screen"` prints the screenshot as base64 
 - **You approve pairing on the PC.** The Allow button is bound to the exact keys shown (the relay rejects a swap).
 - **Signed commands:** Ed25519 signature, timestamp window, one-time nonce (replay is rejected), checked on the PC before running.
 - **End to end encryption:** commands are encrypted to the PC key and results to your assistant key (X25519 + HKDF + AES-GCM). The relay owner and the relay database only see ciphertext, metadata and timestamps.
-- **No account on the relay for the PC.** Each PC gets its own random token (stored hashed). The shared public key can only call the relay functions, which need those tokens.
+- **No account on the relay for the PC.** Each PC gets its own random token (stored hashed). The shared public key can only call the relay functions, which need those tokens. The relay's tables answer anonymous queries, but row-level security keeps them empty for anyone who is not that PC, and the command table refuses anonymous reads outright.
 - **Log + STOP:** every command is logged on the PC. STOP kills running commands, unpairs and pauses Dopex.
 - Your keys live in `~/.dopex/` (assistant side) and the Dopex data folder (PC side). Never share them.
 
