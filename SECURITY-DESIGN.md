@@ -12,8 +12,9 @@ Built in now:
 
 ## Updates
 
-- **You press the button.** Dopex checks the GitHub Releases API (public, no token) about every 6 hours and only shows "Update to X". It never installs silently.
-- **Two checks before anything is swapped.** The release must have `dopex.exe`, `dopex.exe.sha256` and `dopex.exe.sig`. The SHA-256 must match, and the Ed25519 signature over `dopex-update-v1`, the tag and the hash must verify against the public key embedded in the running exe. The private release key is never on GitHub. Someone who gets write access to this page or the release page still cannot publish an update that Dopex accepts.
+- **You press the button.** Dopex checks for a new release about every 3 hours and only shows "Update to X". It never installs silently.
+- **The check does not depend on an API quota.** Every release carries a small `version.json`, read from the latest-release download path (a plain redirect with no quota). The GitHub API remains only as a fallback for releases that predate it, which is how an earlier version could show no update at all when the address had used up the API's 60 requests an hour.
+- **Two checks before anything is swapped.** The release must have `dopex.exe`, `dopex.exe.sha256` and `dopex.exe.sig` (current releases also carry `version.json`). The SHA-256 must match, and the Ed25519 signature over `dopex-update-v1`, the tag and the hash must verify against the public key embedded in the running exe. The private release key is never on GitHub. Someone who gets write access to this page or the release page still cannot publish an update that Dopex accepts.
 - **Downloads only** from `https://github.com/ybgh9hc8hm-source/dopex/releases/download/`.
 - **No downgrades.** The new tag must be newer than the running version. The new exe must report that same version.
 - **Safe swap.** A helper renames the running exe to `.old`, puts the new one in place, starts it, and needs it to answer health checks for a while. If it does not, the old exe is restored and started again. Result and log are written to the data folder (`update-result.json`, `update.log`).
