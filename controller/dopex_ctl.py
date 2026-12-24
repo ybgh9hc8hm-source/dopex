@@ -7,6 +7,7 @@ Keys live in ~/.dopex/ (mode 600). Never share that folder.
   dopex_ctl.py list                           paired PCs
   dopex_ctl.py info  <pc>                     state / online
   dopex_ctl.py run   <pc> "<powershell>" [--timeout 60] [--file script.ps1] [--stats]
+  dopex_ctl.py serve [--idle 1800]            keep a warm daemon (run starts one by itself)
   dopex_ctl.py ping  <pc>                     one heartbeat: refresh the PC's "assistant connected"
   dopex_ctl.py watch <pc> [--every 45]        keep pinging; the PC goes "not reachable" after 2 min
                                               of silence, so ping while an assistant is working
@@ -26,14 +27,32 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 RELAY = os.environ.get("DOPEX_RELAY", "https://axxgypynnnexhokvsuno.supabase.co")
 ANON = os.environ.get("DOPEX_ANON", "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF4eGd5cHlubm5leGhva3ZzdW5vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ4NzU0MDcsImV4cCI6MjExMDQ1MTQwN30.nZps_zN2ot4fCtxKJg-FX0DwCKGu-P_h_rRhIO1g0gE")
 HOME = os.environ.get("DOPEX_HOME", os.path.expanduser("~/.dopex"))
+# How long each result call waits before returning "still running". 20 is right once
+# relay patch 7 is applied (presence update moved after the wait, so a long wait holds
+# no lock). Until then a long wait holds a row lock that can stop the PC from polling,
+# so keep it short: the wait costs an extra call only when a command is genuinely slow.
+WAIT = int(os.environ.get("DOPEX_WAIT", "20"))
 RAW = serialization.Encoding.Raw, serialization.PublicFormat.Raw
 RAWPRIV = serialization.Encoding.Raw, serialization.PrivateFormat.Raw, serialization.NoEncryption()
 
 def b64(b): return base64.b64encode(b).decode()
 
 _host = RELAY.split("://", 1)[-1].split("/")[0]
+_DBG = os.environ.get("DOPEX_DEBUG")
+
+def _dbg(msg):
+    if not _DBG:
+        return
+    try:
+        with open(_DBG, "a") as f:
+            f.write("%.3f %d %s\n" % (time.time(), os.getpid(), msg))
+    except Exception:
+        pass
 _conn = None
-LONG_POLL = True  # set to False if the relay has no p_wait on dx_ctrl_get
+LONG_POLL = True   # set to False if the relay has no p_wait on dx_ctrl_get
+# dx_ctrl_call (one relay trip for submit + wait) was tried and withdrawn: the INSERT
+# is invisible to the PC's poll until the call commits, so the PC could never see the
+# command while the call waited. A command stays two trips.
 
 def _newconn():
     global _conn
@@ -47,12 +66,18 @@ def rpc(fn, args):
     for attempt in (1, 2):
         if _conn is None:
             _newconn()
+            _dbg("conn-open")
+        else:
+            _dbg("conn-reuse")
+        t_rpc = time.time()
         try:
             _conn.request("POST", "/rest/v1/rpc/" + fn, body, hdr)
             resp = _conn.getresponse()
             data = resp.read()
+            _dbg("rpc %s %.0fms status=%d" % (fn, (time.time() - t_rpc) * 1000, resp.status))
             break
-        except (http.client.HTTPException, OSError):
+        except (http.client.HTTPException, OSError) as e:
+            _dbg("rpc %s FAILED after %.0fms: %r (attempt %d)" % (fn, (time.time() - t_rpc) * 1000, e, attempt))
             try: _conn.close()
             except Exception: pass
             _conn = None
@@ -119,31 +144,31 @@ def cmd_info(a):
 def cmd_list(a):
     for k, v in load().items(): print(k, v["machine_id"])
 
-def cmd_run(a):
+def _run_once(pc, command, timeout, stats=False):
+    """One command, end to end. Returns a dict; never raises for a normal failure."""
     global LONG_POLL
     t_start = time.time()
-    command = a.command
-    if a.file:
-        command = open(a.file, "r", encoding="utf-8-sig").read()
-    v = find(load(), a.pc); mid = v["machine_id"]
+    v = find(load(), pc); mid = v["machine_id"]
     sk = ed25519.Ed25519PrivateKey.from_private_bytes(base64.b64decode(v["sign_priv"]))
     ek = x25519.X25519PrivateKey.from_private_bytes(base64.b64decode(v["enc_priv"]))
     ts = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    nonce = secrets.token_hex(16); tms = a.timeout * 1000
+    nonce = secrets.token_hex(16); tms = timeout * 1000
     data = f"DX1\n{mid}\n{ts}\n{nonce}\n{tms}\n{hashlib.sha256(command.encode()).hexdigest()}".encode()
     sig = b64(sk.sign(data))
     enc = seal(v["dev_enc_pub"], "cmd", json.dumps({"command": command}).encode())
+    global COMBINED
+    envelope = {"p_machine": mid, "p_ctoken": v["ctoken"], "p_ts": ts, "p_nonce": nonce,
+                "p_timeout": tms, "p_sig": sig, "p_cmd_enc": enc}
     t0 = time.time()
-    cid = rpc("dx_ctrl_submit", {"p_machine": mid, "p_ctoken": v["ctoken"], "p_ts": ts, "p_nonce": nonce,
-                                  "p_timeout": tms, "p_sig": sig, "p_cmd_enc": enc})["id"]
+    cid = rpc("dx_ctrl_submit", envelope)["id"]
     t_submit = time.time() - t0
-    end = time.time() + a.timeout + 60
+    end = time.time() + timeout + 60
     polls = 0; t_result = None; g = None
     while time.time() < end:
         polls += 1
         if LONG_POLL:
             try:
-                g = rpc("dx_ctrl_get", {"p_machine": mid, "p_ctoken": v["ctoken"], "p_cmd": cid, "p_wait": 20})
+                g = rpc("dx_ctrl_get", {"p_machine": mid, "p_ctoken": v["ctoken"], "p_cmd": cid, "p_wait": WAIT})
             except MissingLongPoll:
                 LONG_POLL = False
                 continue
@@ -153,18 +178,144 @@ def cmd_run(a):
             t_result = time.time(); break
         if not LONG_POLL:
             time.sleep(0.06)
+    out = {"stdout": "", "stderr": "", "code": None, "outcome": None, "status": None, "polls": polls,
+           "long_poll": LONG_POLL, "submit_ms": round(t_submit * 1000),
+           "wait_ms": round(((t_result or time.time()) - t0 - t_submit) * 1000),
+           "total_ms": round((time.time() - t_start) * 1000)}
     if g is None or t_result is None:
-        print("timed out waiting"); return
+        out["status"] = "timed out waiting"
+        return out
     if g.get("result_enc"):
         r = json.loads(opn(ek, "res", g["result_enc"]))
-        sys.stdout.write(r.get("stdout", "")); sys.stderr.write(r.get("stderr", ""))
-        print(f"\n[exit {r.get('code')} {r.get('outcome')}]")
+        out.update(stdout=r.get("stdout", ""), stderr=r.get("stderr", ""), code=r.get("code"), outcome=r.get("outcome"))
     else:
-        print("status", g["status"])
+        out["status"] = g["status"]
+    return out
+
+
+def _print_result(res):
+    if res.get("stdout"):
+        sys.stdout.write(res["stdout"])
+    if res.get("stderr"):
+        sys.stderr.write(res["stderr"])
+    if res.get("code") is not None:
+        print(f"\n[exit {res.get('code')} {res.get('outcome')}]")
+    elif res.get("status"):
+        print("status", res["status"])
+
+
+def cmd_run(a):
+    command = a.command
+    if a.file:
+        command = open(a.file, "r", encoding="utf-8-sig").read()
+    res = _client_run(a.pc, command, a.timeout)
+    _print_result(res)
     if a.stats:
-        print("[stats] submit=%.0fms wait=%.0fms total=%.0fms polls=%d long_poll=%s" % (
-            t_submit * 1000, (t_result - t0 - t_submit) * 1000, (time.time() - t_start) * 1000, polls, LONG_POLL),
-            file=sys.stderr)
+        print("[stats] submit=%sms wait=%sms total=%sms polls=%s long_poll=%s via=%s combined=%s" % (
+            res.get("submit_ms"), res.get("wait_ms"), res.get("total_ms"),
+            res.get("polls"), res.get("long_poll"), res.get("via", "direct"), res.get("combined")), file=sys.stderr)
+
+
+# --- warm daemon -----------------------------------------------------------
+# Starting Python and a fresh TLS connection for every command cost about half a
+# second per command, more than everything the PC does. The daemon keeps both
+# alive and answers over a unix socket in a millisecond or two. It is optional:
+# if it is not running (or dies) run falls back to doing the work itself.
+
+SOCK = os.environ.get("DOPEX_SOCK", os.path.join(HOME, "ctl.sock"))
+
+def _client_run(pc, command, timeout):
+    import socket as sk
+    for attempt in (1, 2):
+        if not os.path.exists(SOCK):
+            _spawn_daemon()
+        try:
+            s = sk.socket(sk.AF_UNIX, sk.SOCK_STREAM); s.settimeout(timeout + 90)
+            s.connect(SOCK)
+            s.sendall(json.dumps({"op": "run", "pc": pc, "command": command, "timeout": timeout}).encode() + b"\n")
+            buf = b""
+            while not buf.endswith(b"\n"):
+                chunk = s.recv(1 << 20)
+                if not chunk: break
+                buf += chunk
+            s.close()
+            if not buf:
+                raise OSError("daemon closed")
+            res = json.loads(buf)
+            if res.get("error"):
+                # The daemon answered, so it is alive; the command may already have
+                # run. Never send it again: report the failure.
+                return {"stdout": "", "stderr": "controller error: " + str(res["error"]), "code": 1,
+                        "outcome": "failed", "via": "daemon", "submit_ms": None, "wait_ms": None,
+                        "total_ms": None, "polls": None, "long_poll": None}
+            res["via"] = "daemon"
+            return res
+        except (OSError, ValueError):
+            try: os.unlink(SOCK)
+            except OSError: pass
+            if attempt == 2:
+                res = _run_once(pc, command, timeout)
+                res["via"] = "direct"
+                return res
+    res = _run_once(pc, command, timeout); res["via"] = "direct"; return res
+
+def _spawn_daemon():
+    import subprocess
+    try:
+        subprocess.Popen([sys.executable, os.path.abspath(__file__), "serve"],
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                         stdin=subprocess.DEVNULL, start_new_session=True, close_fds=True)
+    except Exception:
+        return
+    for _ in range(60):
+        if os.path.exists(SOCK):
+            return
+        time.sleep(0.02)
+
+def cmd_serve(a):
+    import socket as sk, threading
+    idle = max(60, a.idle)
+    try: os.unlink(SOCK)
+    except OSError: pass
+    os.makedirs(HOME, mode=0o700, exist_ok=True)
+    srv = sk.socket(sk.AF_UNIX, sk.SOCK_STREAM)
+    srv.bind(SOCK); os.chmod(SOCK, 0o600); srv.listen(16)
+    srv.settimeout(idle)
+    lock = threading.Lock()
+    last = time.time()
+    while time.time() - last < idle:
+        try:
+            conn, _ = srv.accept()
+        except sk.timeout:
+            break
+        except OSError:
+            break
+        last = time.time()
+        try:
+            conn.settimeout(900)
+            buf = b""
+            while not buf.endswith(b"\n"):
+                chunk = conn.recv(1 << 20)
+                if not chunk: break
+                buf += chunk
+            req = json.loads(buf or b"{}")
+            with lock:
+                if req.get("op") == "run":
+                    res = _run_once(req.get("pc", ""), req.get("command", ""), int(req.get("timeout", 60)))
+                elif req.get("op") == "ping":
+                    res = {"ok": True}
+                else:
+                    res = {"error": "unknown op"}
+            conn.sendall(json.dumps(res).encode() + b"\n")
+        except Exception as e:
+            try: conn.sendall(json.dumps({"error": str(e)}).encode() + b"\n")
+            except Exception: pass
+        finally:
+            try: conn.close()
+            except Exception: pass
+    try: os.unlink(SOCK)
+    except OSError: pass
+
 
 def cmd_ping(a):
     v = find(load(), a.pc)
@@ -194,6 +345,7 @@ x = s.add_parser("list"); x.set_defaults(f=cmd_list)
 x = s.add_parser("info"); x.add_argument("pc"); x.set_defaults(f=cmd_info)
 x = s.add_parser("run"); x.add_argument("pc"); x.add_argument("command", nargs="?", default=""); x.add_argument("--file")
 x.add_argument("--timeout", type=int, default=60); x.add_argument("--stats", action="store_true"); x.set_defaults(f=cmd_run)
+x = s.add_parser("serve"); x.add_argument("--idle", type=int, default=1800); x.set_defaults(f=cmd_serve)
 x = s.add_parser("ping"); x.add_argument("pc"); x.set_defaults(f=cmd_ping)
 x = s.add_parser("watch"); x.add_argument("pc"); x.add_argument("--every", type=int, default=45); x.add_argument("--seconds", type=int, default=0); x.set_defaults(f=cmd_watch)
 a = p.parse_args(); a.f(a)
